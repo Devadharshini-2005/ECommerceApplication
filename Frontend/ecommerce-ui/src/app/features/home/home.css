@@ -1,0 +1,15 @@
+.welcome { margin-bottom: 26px; }
+.eyebrow { color: #2563eb; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+h2 { margin: 8px 0; font-size: 30px; }
+.intro { color: #64748b; }
+.status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 26px 0; }
+.status-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background: white; box-shadow: 0 8px 24px #0f172a0a; }
+.status-label { color: #64748b; font-size: 13px; }
+.status-card strong { font-size: 22px; }
+.dot { position: absolute; top: 26px; right: 24px; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; }
+.dot.good { background: #16a34a; }
+button { padding: 12px 18px; border: 0; border-radius: 9px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+.error { color: #b91c1c; background: #fee2e2; padding: 12px; border-radius: 8px; }
+.timestamp { color: #64748b; font-size: 12px; margin-bottom: 18px; }
+@media (max-width: 640px) { .status-grid { grid-template-columns: 1fr; } h2 { font-size: 25px; } }

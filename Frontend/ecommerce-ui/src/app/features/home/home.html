@@ -1,0 +1,29 @@
+<section class="welcome">
+  <p class="eyebrow">PROJECT FOUNDATION</p>
+  <h2>Application health</h2>
+  <p class="intro">Confirm that the Angular application, Web API and SQL Server are connected.</p>
+</section>
+
+<section class="status-grid" aria-live="polite">
+  <article class="status-card">
+    <span class="status-label">ASP.NET Core API</span>
+    <strong>{{ apiStatus }}</strong>
+    <span class="dot" [class.good]="apiStatus === 'Running'"></span>
+  </article>
+  <article class="status-card">
+    <span class="status-label">SQL Server database</span>
+    <strong>{{ databaseStatus }}</strong>
+    <span class="dot" [class.good]="databaseStatus === 'Connected'"></span>
+  </article>
+</section>
+
+@if (errorMessage) {
+  <p class="error" role="alert">{{ errorMessage }}</p>
+}
+@if (checkedAt) {
+  <p class="timestamp">Last checked: {{ checkedAt }}</p>
+}
+
+<button type="button" (click)="checkConnection()" [disabled]="isLoading">
+  {{ isLoading ? 'Checking...' : 'Check connection again' }}
+</button>

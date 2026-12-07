@@ -1,14 +1,8 @@
-# .NET
+# .NET generated files
 **/bin/
 **/obj/
-.vs/
+**/.vs/
 
-# Angular
+# Angular generated files
 **/node_modules/
-**/dist/
-**/.angular/
-
-# Environment and secrets
-.env
-.env.*
-!.env.example
+**/.angular/cache/

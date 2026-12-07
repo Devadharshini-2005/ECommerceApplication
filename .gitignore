@@ -1,0 +1,14 @@
+# .NET
+**/bin/
+**/obj/
+.vs/
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example

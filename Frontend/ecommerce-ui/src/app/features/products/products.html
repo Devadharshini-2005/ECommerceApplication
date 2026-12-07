@@ -1,0 +1,109 @@
+
+<section class="page">
+  <h2>Product Management</h2>
+
+  <form #productForm="ngForm" (ngSubmit)="save()">
+    <label>Product Name</label>
+    <input
+      name="productName"
+      [(ngModel)]="form.productName"
+      required
+      minlength="2"
+      maxlength="150"
+    />
+
+    <label>Description</label>
+    <textarea
+      name="description"
+      [(ngModel)]="form.description"
+      maxlength="500"
+    ></textarea>
+
+    <label>Price</label>
+    <input
+      type="number"
+      name="price"
+      [(ngModel)]="form.price"
+      min="0"
+      required
+    />
+
+    <label>Stock Quantity</label>
+    <input
+      type="number"
+      name="stockQuantity"
+      [(ngModel)]="form.stockQuantity"
+      min="0"
+      required
+    />
+
+    <label>Category</label>
+    <select name="categoryId" [(ngModel)]="form.categoryId" required>
+      <option [ngValue]="0" disabled>Select category</option>
+      @for (category of categories; track category.categoryId) {
+        <option [ngValue]="category.categoryId">
+          {{ category.categoryName }}
+        </option>
+      }
+    </select>
+
+    <label>
+      <input
+        type="checkbox"
+        name="isActive"
+        [(ngModel)]="form.isActive"
+      />
+      Active
+    </label>
+
+    <button type="submit"
+      [disabled]="productForm.invalid || form.categoryId <= 0">
+      {{ editingId === null ? 'Add Product' : 'Update Product' }}
+    </button>
+
+    <button type="button" (click)="resetForm()">Clear</button>
+  </form>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+    <p class="success">{{ successMessage }}</p>
+  }
+
+  <h3>Products</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (product of products; track product.productId) {
+        <tr>
+          <td>{{ product.productId }}</td>
+          <td>{{ product.productName }}</td>
+          <td>{{ product.price | currency:'INR' }}</td>
+          <td>{{ product.stockQuantity }}</td>
+          <td>{{ product.categoryName }}</td>
+          <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
+          <td>
+            <button type="button" (click)="edit(product)">Edit</button>
+            <button type="button" (click)="delete(product.productId)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

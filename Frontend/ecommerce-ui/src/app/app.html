@@ -1,9 +1,26 @@
+
 <header class="topbar">
-  <div class="brand-mark">E</div>
-  <div>
-    <h1>{{ title }}</h1>
+  <div class="header-container">
+    <a routerLink="/" class="brand">
+      <div class="brand-mark">E</div>
+      <span>{{ title }}</span>
+    </a>
+
+    <nav class="navigation">
+      <a routerLink="/" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        Home
+      </a>
+      <a routerLink="/categories" routerLinkActive="active">
+        Categories
+      </a>
+      <a routerLink="/products" routerLinkActive="active">
+        Products
+      </a>
+    </nav>
   </div>
 </header>
+
 <main class="page-content">
   <router-outlet />
 </main>

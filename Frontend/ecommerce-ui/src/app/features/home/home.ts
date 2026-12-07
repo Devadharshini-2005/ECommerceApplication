@@ -1,45 +1,19 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { ApiService, HealthResponse } from '../../core/services/api.service';
+
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
-export class Home implements OnInit {
-  private readonly apiService = inject(ApiService);
-
-  apiStatus = 'Checking...';
-  databaseStatus = 'Checking...';
-  checkedAt = '';
-  errorMessage = '';
-  isLoading = false;
-
-  ngOnInit(): void {
-    this.checkConnection();
-  }
-
-  checkConnection(): void {
-    this.isLoading = true;
-    this.errorMessage = '';
-    this.apiStatus = 'Checking...';
-    this.databaseStatus = 'Checking...';
-
-    this.apiService.checkHealth().subscribe({
-      next: (response: HealthResponse) => {
-        this.apiStatus = response.apiStatus;
-        this.databaseStatus = response.databaseStatus;
-        this.checkedAt = new Date(response.time).toLocaleString();
-        this.isLoading = false;
-      },
-      error: () => {
-        this.apiStatus = 'Unavailable';
-        this.databaseStatus = 'Unknown';
-        this.errorMessage = 'Could not reach the API. Check that the backend is running and the API URL is correct.';
-        this.isLoading = false;
-      }
-    });
-  }
+export class Home {
+  categories = [
+    { name: 'Electronics', icon: '💻', description: 'Latest gadgets and devices', color: 'blue' },
+    { name: 'Fashion', icon: '👕', description: 'Style for every occasion', color: 'pink' },
+    { name: 'Home & Living', icon: '🏠', description: 'Make your space beautiful', color: 'green' },
+    { name: 'Accessories', icon: '⌚', description: 'Complete your look', color: 'orange' }
+  ];
 }

@@ -1,29 +1,138 @@
-<section class="welcome">
-  <p class="eyebrow">PROJECT FOUNDATION</p>
-  <h2>Application health</h2>
-  <p class="intro">Confirm that the Angular application, Web API and SQL Server are connected.</p>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-label">WELCOME TO E-COMMERCE</span>
+
+    <h2>
+      Discover Products<br>
+      You'll <span>Love.</span>
+    </h2>
+
+    <p>
+      Explore amazing products, discover new styles and
+      find everything you need in one place.
+    </p>
+
+    <div class="hero-actions">
+      <a routerLink="/products" class="primary-btn">
+        Shop Now <span>→</span>
+      </a>
+
+      <a routerLink="/categories" class="secondary-btn">
+        Explore Categories
+      </a>
+    </div>
+
+    <div class="hero-note">
+      <span>✓</span> Discover something amazing today
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="visual-circle"></div>
+
+    <div class="shopping-bag">
+      <span class="bag-icon">🛍️</span>
+      <span class="bag-text">SHOP<br>SMART</span>
+    </div>
+
+    <div class="floating-card card-one">
+      <span>✨</span>
+      <div>
+        <strong>Great Choices</strong>
+        <small>All in one place</small>
+      </div>
+    </div>
+
+    <div class="floating-card card-two">
+      <span>❤️</span>
+      <div>
+        <strong>Find Your Style</strong>
+        <small>Explore more</small>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="status-grid" aria-live="polite">
-  <article class="status-card">
-    <span class="status-label">ASP.NET Core API</span>
-    <strong>{{ apiStatus }}</strong>
-    <span class="dot" [class.good]="apiStatus === 'Running'"></span>
-  </article>
-  <article class="status-card">
-    <span class="status-label">SQL Server database</span>
-    <strong>{{ databaseStatus }}</strong>
-    <span class="dot" [class.good]="databaseStatus === 'Connected'"></span>
-  </article>
+<!-- Benefits Section -->
+<section class="benefits">
+  <div class="benefit">
+    <span class="benefit-icon">🚚</span>
+    <div>
+      <strong>Easy Shopping</strong>
+      <small>Browse products easily</small>
+    </div>
+  </div>
+
+  <div class="benefit">
+    <span class="benefit-icon">🛒</span>
+    <div>
+      <strong>Wide Selection</strong>
+      <small>Explore different categories</small>
+    </div>
+  </div>
+
+  <div class="benefit">
+    <span class="benefit-icon">🔒</span>
+    <div>
+      <strong>Simple Experience</strong>
+      <small>Convenient shopping journey</small>
+    </div>
+  </div>
 </section>
 
-@if (errorMessage) {
-  <p class="error" role="alert">{{ errorMessage }}</p>
-}
-@if (checkedAt) {
-  <p class="timestamp">Last checked: {{ checkedAt }}</p>
-}
+<!-- Categories Section -->
+<section class="categories-section">
+  <div class="section-heading">
+    <div>
+      <span class="section-label">EXPLORE OUR STORE</span>
+      <h2>Shop by Category</h2>
+      <p>Find exactly what you're looking for.</p>
+    </div>
 
-<button type="button" (click)="checkConnection()" [disabled]="isLoading">
-  {{ isLoading ? 'Checking...' : 'Check connection again' }}
-</button>
+    <a routerLink="/categories" class="view-link">
+      View All Categories →
+    </a>
+  </div>
+
+  <div class="category-grid">
+    @for (category of categories; track category.name) {
+      <a routerLink="/categories" class="category-card">
+        <div class="category-icon" [class]="category.color">
+          {{ category.icon }}
+        </div>
+
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.description }}</p>
+
+        <span class="category-arrow">Explore →</span>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- Promotional Section -->
+<section class="promo-section">
+  <div class="promo-content">
+    <span class="promo-label">YOUR NEXT DISCOVERY STARTS HERE</span>
+    <h2>Good Products.<br>Great Choices.</h2>
+    <p>Take a look at our collection and find your next favourite product.</p>
+
+    <a routerLink="/products" class="promo-btn">
+      Explore Products →
+    </a>
+  </div>
+
+  <div class="promo-decoration">
+    <span>🛍️</span>
+    <div class="promo-circle"></div>
+  </div>
+</section>
+
+<!-- Bottom CTA -->
+<section class="bottom-cta">
+  <h2>Ready to start shopping?</h2>
+  <p>Explore our products and discover something new.</p>
+  <a routerLink="/products" class="primary-btn">Browse Products →</a>
+</section>

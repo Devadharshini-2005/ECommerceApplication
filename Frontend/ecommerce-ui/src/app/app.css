@@ -1,5 +1,91 @@
-.topbar { display: flex; align-items: center; gap: 14px; padding: 22px max(24px, calc((100% - 1040px)/2)); background: #172554; color: white; }
-.brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #60a5fa; color: #102044; font-weight: 800; font-size: 24px; }
-h1 { margin: 0; font-size: 21px; }
-.topbar p { margin: 4px 0 0; color: #cbd5e1; font-size: 13px; }
-.page-content { max-width: 1040px; margin: 0 auto; padding: 36px 24px; }
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.topbar {
+  background: #172554;
+  color: white;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.header-container {
+  max-width: 1200px;
+  min-height: 82px;
+  margin: auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #60a5fa;
+  color: #172554;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navigation a {
+  padding: 11px 17px;
+  border-radius: 8px;
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.navigation a:hover,
+.navigation a.active {
+  background: #2563eb;
+  color: white;
+}
+
+.page-content {
+  max-width: 1200px;
+  margin: auto;
+  padding: 36px 24px;
+}
+
+@media (max-width: 600px) {
+  .header-container {
+    flex-direction: column;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .navigation {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .page-content {
+    padding: 24px 16px;
+  }
+}

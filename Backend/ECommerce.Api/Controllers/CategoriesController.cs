@@ -2,6 +2,7 @@
 using ECommerce.Api.DTOs.Categories;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerce.Api.Controllers;
 
@@ -9,10 +10,12 @@ namespace ECommerce.Api.Controllers;
 [Route("api/[controller]")]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
+    // Public: Anyone can view categories
     [HttpGet]
     public async Task<IActionResult> GetAll() =>
         Ok(await service.GetAllAsync());
 
+    // Public: Anyone can view a category
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -20,6 +23,8 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         return result is null ? NotFound() : Ok(result);
     }
 
+    // Admin only: Create category
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(CategoryCreateDto dto)
     {
@@ -35,6 +40,8 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         }
     }
 
+    // Admin only: Update category
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, CategoryUpdateDto dto)
     {
@@ -49,6 +56,8 @@ public class CategoriesController(ICategoryService service) : ControllerBase
         }
     }
 
+    // Admin only: Delete category
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

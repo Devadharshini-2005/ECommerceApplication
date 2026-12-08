@@ -1,8 +1,11 @@
 # .NET generated files
 **/bin/
 **/obj/
-**/.vs/
+**/TestResults/
+**/CoverageReport/
+*.Backup.tmp
 
 # Angular generated files
 **/node_modules/
-**/.angular/cache/
+**/dist/
+**/coverage/

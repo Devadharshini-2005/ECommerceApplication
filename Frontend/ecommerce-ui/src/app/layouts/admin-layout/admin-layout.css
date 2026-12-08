@@ -1,0 +1,84 @@
+
+.layout-header {
+  min-height: 70px;
+  padding: 0 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.brand {
+  color: #0f766e;
+  font-size: 21px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.layout-header nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.layout-header nav a {
+  color: #475569;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.layout-header nav a:hover,
+.layout-header nav a.active {
+  color: #0f766e;
+}
+
+.layout-content {
+  min-height: calc(100vh - 70px);
+  padding: 25px;
+  background: #f8fafc;
+}
+
+@media (max-width: 650px) {
+  .layout-header {
+    padding: 15px 5%;
+    flex-direction: column;
+  }
+
+  .layout-header nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+  }
+}
+
+.logout-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.logout-button:hover {
+  background: #b91c1c;
+}
+
+.layout-header nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (max-width: 650px) {
+  .layout-header nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

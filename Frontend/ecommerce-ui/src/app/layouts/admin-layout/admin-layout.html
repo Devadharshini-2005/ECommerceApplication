@@ -1,0 +1,39 @@
+
+<header class="layout-header">
+
+  <a routerLink="/admin/dashboard" class="brand">
+    E-Commerce Admin
+  </a>
+
+  <nav>
+    <a
+      routerLink="/admin/dashboard"
+      routerLinkActive="active">
+      Dashboard
+    </a>
+
+    <a
+      routerLink="/admin/products"
+      routerLinkActive="active">
+      Products
+    </a>
+
+    <a
+      routerLink="/admin/categories"
+      routerLinkActive="active">
+      Categories
+    </a>
+
+    <button
+      type="button"
+      class="logout-button"
+      (click)="logout()">
+      Logout
+    </button>
+  </nav>
+
+</header>
+
+<main class="layout-content">
+  <router-outlet />
+</main>

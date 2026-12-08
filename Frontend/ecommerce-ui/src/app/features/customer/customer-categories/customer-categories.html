@@ -1,0 +1,83 @@
+
+<div class="categories-page">
+
+  <!-- Banner -->
+  <section class="categories-banner">
+    <span>EXPLORE OUR COLLECTION</span>
+    <h1>Discover Categories</h1>
+    <p>Explore different categories and find products you love.</p>
+  </section>
+
+  <!-- Categories Content -->
+  <section class="categories-content">
+
+    <div class="categories-heading">
+      <div>
+        <h2>Shop By Category</h2>
+        <p>Choose a category to explore.</p>
+      </div>
+
+      <span class="category-count">
+        {{ categories.length }} Categories
+      </span>
+    </div>
+
+    @if (isLoading) {
+      <div class="message">
+        Loading categories...
+      </div>
+    }
+    @else if (errorMessage) {
+      <div class="message error">
+        <p>{{ errorMessage }}</p>
+
+        <button class="retry-button" (click)="loadCategories()">
+          Try Again
+        </button>
+      </div>
+    }
+    @else if (categories.length === 0) {
+      <div class="message">
+        <h3>No Categories Available</h3>
+        <p>Please check back later.</p>
+      </div>
+    }
+    @else {
+
+      <div class="category-grid">
+
+        @for (category of categories; track category.categoryId) {
+
+          <article class="category-card">
+
+            <div class="category-image">
+              <span>🛍️</span>
+            </div>
+
+            <div class="category-details">
+
+              <h3>{{ category.categoryName }}</h3>
+
+              <p>
+                {{ category.description || 'Explore products in this category.' }}
+              </p>
+
+            <a
+            [routerLink]="['/customer/products']"
+            [queryParams]="{ categoryId: category.categoryId }"
+            class="category-link">
+            Explore Products <span>→</span>
+            </a>
+
+            </div>
+
+          </article>
+
+        }
+
+      </div>
+    }
+
+  </section>
+
+</div>

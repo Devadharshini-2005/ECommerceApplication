@@ -2,10 +2,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductService } from '../../core/services/product.service';
-import { CategoryService } from '../../core/services/category.service';
-import { Product, ProductRequest } from '../../models/product.model';
-import { Category } from '../../models/category.model';
+import { ProductService } from '../../../core/services/product.service';
+import { CategoryService } from '../../../core/services/category.service';
+import { Product, ProductRequest } from '../../../models/product.model';
+import { Category } from '../../../models/category.model';
 
 @Component({
   selector: 'app-products',

@@ -1,0 +1,130 @@
+
+<div class="products-page">
+
+  <!-- Page Banner -->
+  <section class="products-banner">
+    <span>OUR COLLECTION</span>
+    <h1>Explore Our Products</h1>
+    <p>Discover amazing products selected for you.</p>
+  </section>
+
+  <!-- Products Content -->
+  <section class="products-content">
+
+    <!-- Products Heading -->
+    <div class="products-heading">
+      <div>
+        <h2>
+          {{ selectedCategoryName || 'All Products' }}
+        </h2>
+
+        <p>
+          {{ selectedCategoryId !== null
+            ? 'Products in this category.'
+            : 'Find something you love.' }}
+        </p>
+      </div>
+
+      <div class="heading-actions">
+        <span class="product-count">
+          {{ products.length }}
+          {{ products.length === 1 ? 'Product' : 'Products' }}
+        </span>
+
+        @if (selectedCategoryId !== null) {
+          <a
+            routerLink="/customer/products"
+            class="view-all-link">
+            ← View All Products
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="message">
+        <p>Loading products...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (errorMessage) {
+      <div class="message error">
+        <p>{{ errorMessage }}</p>
+
+        <button
+          class="retry-button"
+          (click)="loadProducts()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- No Products -->
+    @else if (products.length === 0) {
+      <div class="message">
+        <h3>No Products Found</h3>
+        <p>
+          There are currently no products available in this category.
+        </p>
+
+        @if (selectedCategoryId !== null) {
+          <a
+            routerLink="/customer/products"
+            class="view-all-link">
+            Explore All Products
+          </a>
+        }
+      </div>
+    }
+
+    <!-- Product Cards -->
+    @else {
+      <div class="product-grid">
+
+        @for (product of products; track product.productId) {
+          <article class="product-card">
+
+            <div class="product-image">
+              <span>🛍️</span>
+            </div>
+
+            <div class="product-details">
+
+              <span class="category">
+                {{ product.categoryName }}
+              </span>
+
+              <h3>
+                {{ product.productName }}
+              </h3>
+
+              <p class="description">
+                {{ product.description || 'Discover this amazing product.' }}
+              </p>
+
+              <div class="product-footer">
+
+                <strong>
+                  {{ product.price | currency:'INR':'symbol':'1.2-2' }}
+                </strong>
+
+                <span
+                  class="stock"
+                  [class.out-of-stock]="product.stockQuantity === 0">
+                  {{ product.stockQuantity > 0
+                    ? 'In Stock'
+                    : 'Out of Stock' }}
+                </span>
+
+              </div>
+            </div>
+          </article>
+        }
+
+      </div>
+    }
+
+  </section>
+</div>

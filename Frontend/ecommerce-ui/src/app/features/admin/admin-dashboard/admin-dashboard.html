@@ -1,0 +1,78 @@
+<div class="dashboard">
+
+  <main class="dashboard-content">
+
+    <!-- Welcome Banner -->
+    <section class="welcome-banner">
+      <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h1>Welcome, {{ user?.fullName }}!</h1>
+        <p>Manage your store, products and categories from one place.</p>
+      </div>
+
+      <div class="welcome-icon">👨‍💼</div>
+    </section>
+
+    <!-- Page Heading -->
+    <section class="section-heading">
+      <div>
+        <h2>Dashboard Overview</h2>
+        <p>Manage your E-Commerce application.</p>
+      </div>
+    </section>
+
+    <!-- Management Cards -->
+    <section class="management-grid">
+
+      <article class="management-card products-card">
+        <div class="card-icon">📦</div>
+        <span class="card-label">PRODUCT MANAGEMENT</span>
+        <h3>Manage Products</h3>
+        <p>Add, update and manage the products available in your store.</p>
+        <a routerLink="/products" class="card-link">
+          Manage Products <span>→</span>
+        </a>
+      </article>
+
+      <article class="management-card categories-card">
+        <div class="card-icon">🗂️</div>
+        <span class="card-label">CATEGORY MANAGEMENT</span>
+        <h3>Manage Categories</h3>
+        <p>Create and organize product categories for your store.</p>
+        <a routerLink="/categories" class="card-link">
+          Manage Categories <span>→</span>
+        </a>
+      </article>
+
+    </section>
+
+    <!-- Profile -->
+    <section class="profile-section">
+      <div class="section-heading">
+        <div>
+          <h2>Admin Profile</h2>
+          <p>Your account information.</p>
+        </div>
+        <div class="profile-icon">👤</div>
+      </div>
+
+      <div class="profile-details">
+        <div class="profile-item">
+          <span>Full Name</span>
+          <strong>{{ user?.fullName }}</strong>
+        </div>
+
+        <div class="profile-item">
+          <span>Email Address</span>
+          <strong>{{ user?.email }}</strong>
+        </div>
+
+        <div class="profile-item">
+          <span>Account Role</span>
+          <strong class="role-badge">{{ user?.role }}</strong>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

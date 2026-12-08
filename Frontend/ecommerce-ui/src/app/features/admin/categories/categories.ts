@@ -2,8 +2,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CategoryService } from '../../core/services/category.service';
-import { Category, CategoryRequest } from '../../models/category.model';
+import { CategoryService } from '../../../core/services/category.service';
+import { Category, CategoryRequest } from '../../../models/category.model';
 
 @Component({
   selector: 'app-categories',

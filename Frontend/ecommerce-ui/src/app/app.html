@@ -1,26 +1,197 @@
+<!-- Public Navigation -->
+@if (!isLoggedIn) {
+  <header class="topbar">
+    <div class="header-container">
 
-<header class="topbar">
-  <div class="header-container">
-    <a routerLink="/" class="brand">
-      <div class="brand-mark">E</div>
-      <span>{{ title }}</span>
-    </a>
+      <a routerLink="/" class="brand">
+        <div class="brand-mark">E</div>
+        <span>{{ title }}</span>
+      </a>
 
-    <nav class="navigation">
-      <a routerLink="/" routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }">
-        Home
-      </a>
-      <a routerLink="/categories" routerLinkActive="active">
-        Categories
-      </a>
-      <a routerLink="/products" routerLinkActive="active">
-        Products
-      </a>
-    </nav>
+      <nav class="navigation">
+
+        <a routerLink="/"
+           routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }">
+          Home
+        </a>
+
+       <a routerLink="/" fragment="products">Products</a>
+
+        <a routerLink="/login" routerLinkActive="active">
+          Login
+        </a>
+
+        <a routerLink="/register" routerLinkActive="active">
+          Register
+        </a>
+
+      </nav>
+    </div>
+  </header>
+}
+
+<!-- Home Page Content -->
+@if (isHomePage) {
+
+  <div class="home-page" id="top">
+
+    <section class="hero">
+      <div class="hero-content">
+
+        <span class="tagline">WELCOME TO OUR STORE</span>
+
+        @if (isLoggedIn) {
+          <h1>Hello, <span>{{ user?.fullName }}</span>!</h1>
+          <p>Welcome back! Discover products and enjoy your shopping experience.</p>
+        } @else {
+          <h1>Discover Your <span>Perfect Style</span></h1>
+          <p>Explore amazing products and discover new collections.</p>
+        }
+
+        <div class="hero-buttons">
+          <a
+          [routerLink]="isLoggedIn && user?.role === 'Customer'
+            ? '/customer/products'
+            : '/'"
+          fragment="products"
+          class="primary-btn">
+          Explore Products
+        </a>
+
+          @if (isLoggedIn) {
+            <a [routerLink]="dashboardLink" class="secondary-btn">
+              My Dashboard
+            </a>
+          } @else {
+            <a routerLink="/register" class="secondary-btn">
+              Join Us
+            </a>
+          }
+        </div>
+
+      </div>
+
+      <div class="hero-image">
+        <div class="image-circle">🛍️</div>
+      </div>
+    </section>
+
+    <section class="account-section">
+      <div class="account-card">
+
+        @if (isLoggedIn) {
+          <h2>Welcome back, {{ user?.fullName }}!</h2>
+          <p>Happy shopping! Visit your dashboard to manage your account.</p>
+
+          <div class="account-buttons">
+            <a [routerLink]="dashboardLink" class="primary-btn">
+              My Dashboard
+            </a>
+
+            <button class="logout-btn" (click)="logout()">
+              Logout
+            </button>
+          </div>
+        } @else {
+          <h2>Start Your Shopping Journey!</h2>
+          <p>Create an account or log in to enjoy our shopping experience.</p>
+
+          <div class="account-buttons">
+            <a routerLink="/login" class="primary-btn">Login</a>
+            <a routerLink="/register" class="secondary-btn">Register</a>
+          </div>
+        }
+
+      </div>
+    </section>
+
+    <section class="products-section" id="products">
+
+      <div class="section-heading">
+        <span>OUR COLLECTION</span>
+        <h2>Discover Our Products</h2>
+        <p>Explore our collection and find something you love.</p>
+      </div>
+
+      @if (isLoading) {
+        <p class="status-message">Loading products...</p>
+      }
+      @else if (errorMessage) {
+        <div class="error-message">
+          <p>{{ errorMessage }}</p>
+          <button class="primary-btn" (click)="loadProducts()">
+            Try Again
+          </button>
+        </div>
+      }
+      @else if (products.length === 0) {
+        <p class="status-message">No products are available right now.</p>
+      }
+      @else {
+        <div class="product-grid" >
+
+          @for (product of products; track product.productId) {
+            <article class="product-card">
+
+              <div class="product-image">
+                <span>🛍️</span>
+              </div>
+
+              <div class="product-details">
+                <span class="product-category">
+                  {{ product.categoryName }}
+                </span>
+
+                <h3>{{ product.productName }}</h3>
+
+                <p class="product-description">
+                  {{ product.description || 'Discover this amazing product.' }}
+                </p>
+
+                <div class="product-footer">
+                  <strong>
+                    {{ product.price | currency:'INR':'symbol':'1.2-2' }}
+                  </strong>
+
+                  <span [class.out-of-stock]="product.stockQuantity === 0">
+                    {{ product.stockQuantity > 0 ? 'In Stock' : 'Out of Stock' }}
+                  </span>
+                </div>
+              </div>
+
+            </article>
+          }
+
+        </div>
+      }
+
+    </section>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <h2>E-Commerce</h2>
+        <p>Your everyday shopping destination.</p>
+
+        <div class="footer-links">
+          <a routerLink="/">Home</a>
+          <a routerLink="/" fragment="products">Products</a>
+          <a routerLink="/login">Login</a>
+          <a routerLink="/register">Register</a>
+        </div>
+
+        <p class="copyright">
+          © 2026 E-Commerce. All rights reserved.
+        </p>
+      </div>
+    </footer>
+
   </div>
-</header>
+}
 
-<main class="page-content">
-  <router-outlet />
-</main>
+<!-- Other Pages -->
+@else {
+  <main class="page-content">
+    <router-outlet />
+  </main>
+}

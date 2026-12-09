@@ -9,7 +9,8 @@ public class ECommerceDbContext(DbContextOptions<ECommerceDbContext> options)
     public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
-
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -54,5 +55,56 @@ public class ECommerceDbContext(DbContextOptions<ECommerceDbContext> options)
                 .OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(x => x.CategoryId);
         });
+
+
+        modelBuilder.Entity<Cart>(entity =>
+        {
+            entity.HasKey(x => x.CartId);
+
+            // One cart per user
+            entity.HasIndex(x => x.UserId).IsUnique();
+
+            entity.HasOne(x => x.User)
+                .WithOne(x => x.Cart)
+                .HasForeignKey<Cart>(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(x => x.CreatedAt)
+                .HasColumnType("datetime2");
+
+            entity.Property(x => x.UpdatedAt)
+                .HasColumnType("datetime2");
+        });
+
+        modelBuilder.Entity<CartItem>(entity =>
+        {
+            entity.HasKey(x => x.CartItemId);
+
+            // Prevent duplicate product rows in the same cart
+            entity.HasIndex(x => new { x.CartId, x.ProductId })
+                .IsUnique();
+
+            entity.HasIndex(x => x.ProductId);
+
+            entity.HasOne(x => x.Cart)
+                .WithMany(x => x.CartItems)
+                .HasForeignKey(x => x.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(x => x.Product)
+                .WithMany()
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.Property(x => x.AddedAt)
+                .HasColumnType("datetime2");
+
+            entity.ToTable(t =>
+                t.HasCheckConstraint(
+                    "CK_CartItems_Quantity",
+                    "[Quantity] >= 1"));
+        });
+
+
     }
 }

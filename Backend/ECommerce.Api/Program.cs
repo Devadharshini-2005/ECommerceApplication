@@ -1,11 +1,12 @@
 
 using ECommerce.Api.Data;
-using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Repositories.Implementations;
-using ECommerce.Api.Services.Interfaces;
+using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services.Implementations;
-using Microsoft.EntityFrameworkCore;
+using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Cors.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -63,13 +64,13 @@ builder.Services.AddAuthentication(options =>
 
 // Repository registrations
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
-
+builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 // Service registrations
 builder.Services.AddScoped<IAuthService, AuthService>();
-
+builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 

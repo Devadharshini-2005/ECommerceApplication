@@ -9,3 +9,13 @@
 **/node_modules/
 **/dist/
 **/coverage/
+
+# Visual Studio generated files
+.vs/
+**/.vs/
+
+# Angular cache
+**/.angular/
+
+# Diagnostic files
+build-diagnostic.txt

@@ -1,5 +1,6 @@
 ﻿
 using ECommerce.Api.Data;
+using ECommerce.Api.DTOs.Products;
 using ECommerce.Api.Entities;
 using ECommerce.Api.Repositories.Implementations;
 using Microsoft.EntityFrameworkCore;
@@ -319,5 +320,120 @@ public class ProductRepositoryTests
             .FindAsync(product.ProductId);
 
         Assert.Null(deletedProduct);
+    }
+
+    [Fact]
+    public async Task SearchAsync_MatchesProductNameOrDescription_AndReturnsOnlyActiveProducts()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var nameResult = await repository.SearchAsync(new ProductSearchRequestDto
+        {
+            SearchTerm = "Phone"
+        });
+        var descriptionResult = await repository.SearchAsync(new ProductSearchRequestDto
+        {
+            SearchTerm = "Professional"
+        });
+
+        Assert.Equal(new[] { "Phone Pro", "Phone Stand" }, nameResult.Products.Select(p => p.ProductName));
+        Assert.Equal(2, nameResult.TotalCount);
+        Assert.Equal(new[] { "Camera" }, descriptionResult.Products.Select(p => p.ProductName));
+        Assert.Equal(1, descriptionResult.TotalCount);
+        Assert.DoesNotContain(nameResult.Products, p => p.ProductName == "Old Phone");
+    }
+
+    [Fact]
+    public async Task SearchAsync_AppliesCategoryAndPriceFiltersTogether()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var result = await repository.SearchAsync(new ProductSearchRequestDto
+        {
+            CategoryId = 1,
+            MinPrice = 500,
+            MaxPrice = 1500
+        });
+
+        Assert.Equal(new[] { "Phone Pro", "Phone Stand" }, result.Products.Select(p => p.ProductName));
+        Assert.Equal(2, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task SearchAsync_SortsByNameAscendingAndDescending()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var ascending = await repository.SearchAsync(new ProductSearchRequestDto { SortBy = "name" });
+        var descending = await repository.SearchAsync(new ProductSearchRequestDto { SortBy = "name", SortOrder = "desc" });
+
+        Assert.Equal(new[] { "Camera", "Phone Pro", "Phone Stand" }, ascending.Products.Select(p => p.ProductName));
+        Assert.Equal(new[] { "Phone Stand", "Phone Pro", "Camera" }, descending.Products.Select(p => p.ProductName));
+    }
+
+    [Fact]
+    public async Task SearchAsync_SortsByPriceAscendingAndDescending()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var ascending = await repository.SearchAsync(new ProductSearchRequestDto { SortBy = "price" });
+        var descending = await repository.SearchAsync(new ProductSearchRequestDto { SortBy = "price", SortOrder = "desc" });
+
+        Assert.Equal(new[] { "Phone Stand", "Camera", "Phone Pro" }, ascending.Products.Select(p => p.ProductName));
+        Assert.Equal(new[] { "Phone Pro", "Camera", "Phone Stand" }, descending.Products.Select(p => p.ProductName));
+    }
+
+    [Fact]
+    public async Task SearchAsync_PaginatesResults_ButCalculatesTotalCountBeforePagination()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var result = await repository.SearchAsync(new ProductSearchRequestDto
+        {
+            SortBy = "name",
+            PageNumber = 2,
+            PageSize = 2
+        });
+
+        Assert.Equal(new[] { "Phone Stand" }, result.Products.Select(p => p.ProductName));
+        Assert.Equal(3, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task SearchAsync_ReturnsEmptyResult_WhenNoProductsMatch()
+    {
+        using var context = CreateDbContext();
+        await SeedSearchProductsAsync(context);
+        var repository = new ProductRepository(context);
+
+        var result = await repository.SearchAsync(new ProductSearchRequestDto { SearchTerm = "nonexistent" });
+
+        Assert.Empty(result.Products);
+        Assert.Equal(0, result.TotalCount);
+    }
+
+    private static async Task SeedSearchProductsAsync(ECommerceDbContext context)
+    {
+        context.Categories.AddRange(
+            new Category { CategoryId = 1, CategoryName = "Electronics" },
+            new Category { CategoryId = 2, CategoryName = "Photography" });
+
+        context.Products.AddRange(
+            new Product { ProductName = "Phone Pro", Description = "Premium phone", Price = 1500, StockQuantity = 5, CategoryId = 1, IsActive = true },
+            new Product { ProductName = "Phone Stand", Description = "Desk accessory", Price = 500, StockQuantity = 20, CategoryId = 1, IsActive = true },
+            new Product { ProductName = "Camera", Description = "Professional camera", Price = 1000, StockQuantity = 8, CategoryId = 2, IsActive = true },
+            new Product { ProductName = "Old Phone", Description = "Discontinued phone", Price = 250, StockQuantity = 0, CategoryId = 1, IsActive = false });
+
+        await context.SaveChangesAsync();
     }
 }

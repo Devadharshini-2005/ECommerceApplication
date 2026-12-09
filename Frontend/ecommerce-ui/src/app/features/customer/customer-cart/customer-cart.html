@@ -1,0 +1,173 @@
+<div class="cart-page">
+
+  <!-- Page Banner -->
+  <section class="cart-banner">
+    <span>YOUR SHOPPING JOURNEY</span>
+    <h1>Shopping Cart</h1>
+    <p>Review your items before proceeding.</p>
+  </section>
+
+  <section class="cart-content">
+
+    <!-- Page Heading -->
+    <div class="cart-heading">
+      <div>
+        <h2>My Cart</h2>
+        <p>Manage the products you've selected.</p>
+      </div>
+
+      <a routerLink="/customer/products" class="continue-link">
+        ← Continue Shopping
+      </a>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="message">
+        <p>Loading your cart...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (errorMessage && !cart) {
+      <div class="message error">
+        <p>{{ errorMessage }}</p>
+
+        <button class="primary-button" (click)="loadCart()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Empty Cart -->
+    @else if (!cart || cart.items.length === 0) {
+      <div class="empty-cart">
+        <div class="empty-icon">🛒</div>
+        <h2>Your Cart is Empty</h2>
+        <p>You haven't added any products to your cart yet.</p>
+
+        <a routerLink="/customer/products" class="primary-button">
+          Explore Products
+        </a>
+      </div>
+    }
+
+    <!-- Cart Items -->
+    @else {
+
+      <!-- Success Message -->
+      @if (successMessage) {
+        <div class="success-message">
+          {{ successMessage }}
+        </div>
+      }
+
+      <!-- Error Message -->
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="cart-layout">
+
+        <!-- Items -->
+        <div class="cart-items">
+
+          @for (item of cart.items; track item.cartItemId) {
+            <article class="cart-item">
+
+              <div class="item-icon">
+                🛍️
+              </div>
+
+              <div class="item-details">
+                <h3>{{ item.productName }}</h3>
+
+                <p class="unit-price">
+                  {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+                  each
+                </p>
+
+                <strong class="subtotal">
+                  Subtotal:
+                  {{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}
+                </strong>
+              </div>
+
+              <div class="item-actions">
+
+                <div class="quantity-control">
+                  <button
+                    type="button"
+                    [disabled]="item.quantity <= 1 || updatingItemId === item.cartItemId"
+                    (click)="updateQuantity(item.cartItemId, item.quantity - 1)">
+                    −
+                  </button>
+
+                  <span>{{ item.quantity }}</span>
+
+                  <button
+                    type="button"
+                    [disabled]="updatingItemId === item.cartItemId"
+                    (click)="updateQuantity(item.cartItemId, item.quantity + 1)">
+                    +
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  class="remove-button"
+                  [disabled]="removingItemId === item.cartItemId"
+                  (click)="removeItem(item.cartItemId)">
+                  {{ removingItemId === item.cartItemId
+                    ? 'Removing...'
+                    : 'Remove' }}
+                </button>
+
+              </div>
+
+            </article>
+          }
+
+        </div>
+
+        <!-- Order Summary -->
+        <aside class="order-summary">
+
+          <h2>Order Summary</h2>
+
+          <div class="summary-row">
+            <span>Total Items</span>
+            <strong>{{ cart.totalItems }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>
+              {{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="summary-total">
+            <span>Total Amount</span>
+            <strong>
+              {{ cart.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+
+          <button type="button" class="checkout-button" disabled>
+            Checkout Coming Soon
+          </button>
+
+          <p class="checkout-note">
+            Secure checkout will be available in a future update.
+          </p>
+
+        </aside>
+
+      </div>
+    }
+
+  </section>
+</div>

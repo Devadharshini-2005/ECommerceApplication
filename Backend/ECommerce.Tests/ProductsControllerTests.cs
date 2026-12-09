@@ -126,5 +126,59 @@ public class ProductsControllerTests
         Assert.IsType<NotFoundResult>(result);
     }
 
+    [Fact]
+    public async Task Search_ReturnsOkWithProductsAndPaginationMetadata()
+    {
+        var request = new ProductSearchRequestDto { SearchTerm = "phone", PageNumber = 2, PageSize = 5 };
+        var products = new List<ProductResponseDto>
+        {
+            new() { ProductId = 3, ProductName = "Phone Pro", CategoryName = "Electronics" }
+        };
+        service.Setup(s => s.SearchAsync(request)).ReturnsAsync((products, 6));
+
+        var result = await CreateController().Search(request);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var value = ok.Value!;
+        Assert.Same(products, GetProperty(value, "products"));
+        Assert.Equal(6, GetProperty(value, "totalCount"));
+        Assert.Equal(2, GetProperty(value, "pageNumber"));
+        Assert.Equal(5, GetProperty(value, "pageSize"));
+        Assert.Equal(2, GetProperty(value, "totalPages"));
+        service.Verify(s => s.SearchAsync(request), Times.Once);
+    }
+
+    [Fact]
+    public async Task Search_ReturnsOkWithEmptyProducts_WhenNoMatchesExist()
+    {
+        var request = new ProductSearchRequestDto { SearchTerm = "missing" };
+        var products = new List<ProductResponseDto>();
+        service.Setup(s => s.SearchAsync(request)).ReturnsAsync((products, 0));
+
+        var result = await CreateController().Search(request);
+
+        var value = Assert.IsType<OkObjectResult>(result).Value!;
+        Assert.Same(products, GetProperty(value, "products"));
+        Assert.Equal(0, GetProperty(value, "totalCount"));
+        Assert.Equal(0, GetProperty(value, "totalPages"));
+    }
+
+    [Fact]
+    public async Task Search_CalculatesThreePages_ForFinalPartialPage()
+    {
+        var request = new ProductSearchRequestDto { PageNumber = 3, PageSize = 10 };
+        service.Setup(s => s.SearchAsync(request))
+            .ReturnsAsync((new List<ProductResponseDto>(), 21));
+
+        var result = await CreateController().Search(request);
+
+        var value = Assert.IsType<OkObjectResult>(result).Value!;
+        Assert.Equal(21, GetProperty(value, "totalCount"));
+        Assert.Equal(3, GetProperty(value, "totalPages"));
+    }
+
     private ProductsController CreateController() => new(service.Object);
+
+    private static object? GetProperty(object value, string name) =>
+        value.GetType().GetProperty(name)!.GetValue(value);
 }

@@ -347,4 +347,78 @@ public class ProductServiceTests
             r => r.DeleteAsync(product),
             Times.Once);
     }
+
+    [Fact]
+    public async Task Search_ReturnsMappedProductsAndPreservesTotalCount()
+    {
+        var request = new ProductSearchRequestDto
+        {
+            SearchTerm = "phone",
+            CategoryId = 2,
+            MinPrice = 100,
+            MaxPrice = 2000,
+            SortBy = "price",
+            SortOrder = "desc",
+            PageNumber = 2,
+            PageSize = 5
+        };
+        var product = new Product
+        {
+            ProductId = 7,
+            ProductName = "Phone Pro",
+            Description = "Premium phone",
+            Price = 1500,
+            StockQuantity = 12,
+            IsActive = true,
+            CategoryId = 2,
+            Category = new Category { CategoryId = 2, CategoryName = "Electronics" }
+        };
+        repository.Setup(r => r.SearchAsync(It.Is<ProductSearchRequestDto>(r => ReferenceEquals(r, request))))
+            .ReturnsAsync((new List<Product> { product }, 4));
+
+        var service = new ProductService(repository.Object);
+
+        var result = await service.SearchAsync(request);
+
+        var mapped = Assert.Single(result.Products);
+        Assert.Equal(4, result.TotalCount);
+        Assert.Equal(product.ProductId, mapped.ProductId);
+        Assert.Equal(product.ProductName, mapped.ProductName);
+        Assert.Equal(product.Description, mapped.Description);
+        Assert.Equal(product.Price, mapped.Price);
+        Assert.Equal(product.StockQuantity, mapped.StockQuantity);
+        Assert.Equal(product.IsActive, mapped.IsActive);
+        Assert.Equal(product.CategoryId, mapped.CategoryId);
+        Assert.Equal("Electronics", mapped.CategoryName);
+        repository.Verify(r => r.SearchAsync(It.Is<ProductSearchRequestDto>(r => ReferenceEquals(r, request))), Times.Once);
+    }
+
+    [Fact]
+    public async Task Search_ReturnsEmptyProducts_WhenRepositoryReturnsNoMatches()
+    {
+        var request = new ProductSearchRequestDto { SearchTerm = "missing" };
+        repository.Setup(r => r.SearchAsync(request))
+            .ReturnsAsync((new List<Product>(), 0));
+        var service = new ProductService(repository.Object);
+
+        var result = await service.SearchAsync(request);
+
+        Assert.Empty(result.Products);
+        Assert.Equal(0, result.TotalCount);
+        repository.Verify(r => r.SearchAsync(request), Times.Once);
+    }
+
+    [Fact]
+    public async Task Search_PreservesTotalCount_WhenCurrentPageIsEmpty()
+    {
+        var request = new ProductSearchRequestDto { PageNumber = 3, PageSize = 10 };
+        repository.Setup(r => r.SearchAsync(request))
+            .ReturnsAsync((new List<Product>(), 25));
+        var service = new ProductService(repository.Object);
+
+        var result = await service.SearchAsync(request);
+
+        Assert.Empty(result.Products);
+        Assert.Equal(25, result.TotalCount);
+    }
 }

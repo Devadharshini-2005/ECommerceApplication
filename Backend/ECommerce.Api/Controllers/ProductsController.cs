@@ -15,6 +15,25 @@ public class ProductsController(IProductService service) : ControllerBase
     public async Task<IActionResult> GetAll() =>
         Ok(await service.GetAllAsync());
 
+
+    // Public: Search, filter, sort and paginate products
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(
+        [FromQuery] ProductSearchRequestDto request)
+    {
+        var result = await service.SearchAsync(request);
+
+        return Ok(new
+        {
+            products = result.Products,
+            totalCount = result.TotalCount,
+            pageNumber = request.PageNumber,
+            pageSize = request.PageSize,
+            totalPages = (int)Math.Ceiling(
+                (double)result.TotalCount / request.PageSize)
+        });
+    }
+
     // Public: Anyone can view a product
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)

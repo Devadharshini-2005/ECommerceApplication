@@ -84,4 +84,17 @@ public class ProductService(IProductRepository repository)
         await repository.DeleteAsync(product);
         return true;
     }
+
+    public async Task<(List<ProductResponseDto> Products, int TotalCount)> SearchAsync(
+    ProductSearchRequestDto request)
+    {
+        var result = await repository.SearchAsync(request);
+
+        var products = result.Products
+            .Select(Map)
+            .ToList();
+
+        return (products, result.TotalCount);
+    }
+
 }

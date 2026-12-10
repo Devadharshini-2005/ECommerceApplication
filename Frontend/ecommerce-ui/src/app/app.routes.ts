@@ -89,6 +89,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/customer/customer-cart/customer-cart')
             .then(m => m.CustomerCart)
+      },
+      {
+        path: 'checkout',
+        loadComponent: () =>
+          import('./features/customer/customer-checkout/customer-checkout')
+            .then(m => m.CustomerCheckout)
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
+          import('./features/customer/customer-orders/customer-orders')
+            .then(m => m.CustomerOrders)
       }
     ]
   },

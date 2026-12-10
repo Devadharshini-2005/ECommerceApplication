@@ -1,0 +1,175 @@
+
+<div class="orders-page">
+
+  <!-- Page Banner -->
+  <section class="orders-banner">
+    <span>YOUR PURCHASES</span>
+    <h1>My Orders</h1>
+    <p>Track your purchases and manage your orders.</p>
+  </section>
+
+  <section class="orders-content">
+
+    <div class="orders-heading">
+      <div>
+        <h2>Order History</h2>
+        <p>View all your recent purchases.</p>
+      </div>
+
+      <a routerLink="/customer/products" class="continue-shopping">
+        Continue Shopping →
+      </a>
+    </div>
+
+    <!-- Checkout Success -->
+    @if (successMessage) {
+      <div class="success-message">
+        <span>✓</span>
+        {{ successMessage }}
+      </div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+
+        <button type="button" (click)="loadOrders()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="orders-message">
+        Loading your orders...
+      </div>
+    }
+
+    <!-- Empty Orders -->
+    @else if (orders.length === 0) {
+      <div class="empty-orders">
+        <div class="empty-icon">📦</div>
+        <h2>No orders yet</h2>
+        <p>You haven't placed any orders. Start shopping today!</p>
+
+        <a routerLink="/customer/products" class="shop-button">
+          Explore Products
+        </a>
+      </div>
+    }
+
+    <!-- Order List -->
+    @else {
+      <div class="orders-list">
+
+        @for (order of orders; track order.orderId) {
+          <article class="order-card">
+
+            <!-- Order Header -->
+            <div class="order-header">
+              <div>
+                <span class="order-label">ORDER NUMBER</span>
+                <h3>#{{ order.orderId }}</h3>
+              </div>
+
+              <div class="order-status"
+                   [class.cancelled]="order.status === 'Cancelled'"
+                   [class.delivered]="order.status === 'Delivered'"
+                   [class.pending]="order.status === 'Pending'">
+                {{ order.status }}
+              </div>
+            </div>
+
+            <!-- Order Information -->
+            <div class="order-info">
+              <div>
+                <span>Order Date</span>
+                <strong>{{ order.orderDate | date:'medium' }}</strong>
+              </div>
+
+              <div>
+                <span>Payment Method</span>
+                <strong>{{ order.paymentMethod }}</strong>
+              </div>
+
+              <div>
+                <span>Payment Status</span>
+                <strong>{{ order.paymentStatus }}</strong>
+              </div>
+            </div>
+
+            <!-- Purchased Products -->
+            <div class="ordered-products">
+              <h4>Purchased Products</h4>
+
+              @for (item of order.items; track item.orderItemId) {
+                <div class="ordered-product">
+                  <div class="product-details">
+                    <strong>{{ item.productName }}</strong>
+                    <span>
+                      {{ item.quantity }} ×
+                      {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+                    </span>
+                  </div>
+
+                  <strong>
+                    {{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}
+                  </strong>
+                </div>
+              }
+            </div>
+
+            <!-- Shipping Information -->
+            <div class="shipping-info">
+              <h4>Delivery Address</h4>
+
+              <p>
+                {{ order.shippingFullName }}<br>
+                {{ order.addressLine1 }}
+                @if (order.addressLine2) {
+                  , {{ order.addressLine2 }}
+                }
+                <br>
+                {{ order.city }}, {{ order.state }} -
+                {{ order.postalCode }}<br>
+                {{ order.country }}<br>
+                Phone: {{ order.phoneNumber }}
+              </p>
+            </div>
+
+            <!-- Order Footer -->
+            <div class="order-footer">
+
+              <div class="order-total">
+                <span>Total Amount</span>
+                <strong>
+                  {{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+                </strong>
+              </div>
+
+              @if (canCancel(order)) {
+                <button
+                  type="button"
+                  class="cancel-button"
+                  [disabled]="cancellingOrderId === order.orderId"
+                  (click)="cancelOrder(order.orderId)">
+
+                  {{ cancellingOrderId === order.orderId
+                    ? 'Cancelling...'
+                    : 'Cancel Order' }}
+
+                </button>
+              }
+
+            </div>
+
+          </article>
+        }
+
+      </div>
+    }
+
+  </section>
+</div>

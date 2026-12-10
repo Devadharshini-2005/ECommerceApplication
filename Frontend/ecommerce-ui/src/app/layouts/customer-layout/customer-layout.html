@@ -24,10 +24,25 @@
       Categories
     </a>
 
+   
     <a
       routerLink="/customer/cart"
       routerLinkActive="active">
       Cart
+
+      @if (cart$ | async; as cart) {
+        @if (cart.totalItems > 0) {
+          <span class="cart-count">
+            ({{ cart.totalItems }})
+          </span>
+        }
+      }
+    </a>
+
+    <a
+      routerLink="/customer/orders"
+      routerLinkActive="active">
+      Orders
     </a>
 
     <button

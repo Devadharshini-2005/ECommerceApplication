@@ -21,10 +21,17 @@ describe('application routes', () => {
     for (const roleRoute of routes.filter(route =>
       route.path === 'admin' || route.path === 'customer'
     )) {
-      expect(roleRoute.children?.map(route => route.path)).toEqual([
-        '', 'dashboard', 'products', 'categories'
-      ]);
+      const childPaths = roleRoute.children?.map(route => route.path);
+      expect(childPaths).toContain('');
+      expect(childPaths).toContain('dashboard');
+      expect(childPaths).toContain('products');
+      expect(childPaths).toContain('categories');
     }
+
+    const customer = routes.find(route => route.path === 'customer');
+    expect(customer?.children?.map(route => route.path)).toEqual([
+      '', 'dashboard', 'products', 'categories', 'cart', 'checkout', 'orders'
+    ]);
   });
 
   it('resolves every lazy-loaded view', async () => {
@@ -38,7 +45,7 @@ describe('application routes', () => {
         .map(route => route.loadComponent?.())
     );
 
-    expect(components).toHaveLength(10);
+    expect(components).toHaveLength(13);
     expect(components.every(Boolean)).toBe(true);
   });
 });

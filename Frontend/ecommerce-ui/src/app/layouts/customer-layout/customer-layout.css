@@ -82,3 +82,11 @@
     justify-content: center;
   }
 }
+
+.cart-count {
+  display: inline-block;
+  margin-left: 4px;
+  color: #0f766e;
+  font-weight: bold;
+  font-size: 13px;
+}

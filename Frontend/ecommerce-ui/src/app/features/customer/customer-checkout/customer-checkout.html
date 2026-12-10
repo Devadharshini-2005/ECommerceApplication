@@ -1,0 +1,290 @@
+
+<div class="checkout-page">
+
+  <section class="checkout-banner">
+    <span>ALMOST THERE</span>
+    <h1>Secure Checkout</h1>
+    <p>Provide your delivery details and complete your order.</p>
+  </section>
+
+  <section class="checkout-content">
+
+    <div class="checkout-heading">
+      <div>
+        <h2>Complete Your Order</h2>
+        <p>Enter your shipping and payment information.</p>
+      </div>
+
+      <a routerLink="/customer/cart" class="back-link">
+        ← Back to Cart
+      </a>
+    </div>
+
+    @if (isLoading) {
+      <div class="message">
+        Loading checkout details...
+      </div>
+    }
+
+    @else if (errorMessage && !cart) {
+      <div class="message error">
+        {{ errorMessage }}
+
+        <button type="button" (click)="loadCart()">
+          Try Again
+        </button>
+      </div>
+    }
+
+    @else if (!cart || cart.items.length === 0) {
+      <div class="empty-checkout">
+        <h2>Your cart is empty</h2>
+        <p>Add some products before proceeding to checkout.</p>
+
+        <a routerLink="/customer/products" class="primary-button">
+          Explore Products
+        </a>
+      </div>
+    }
+
+    @else {
+
+      @if (errorMessage) {
+        <div class="error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <div class="checkout-layout">
+
+        <!-- Shipping and Payment Form -->
+        <form
+          [formGroup]="checkoutForm"
+          (ngSubmit)="submitCheckout()"
+          class="checkout-form">
+
+          <section class="form-section">
+            <h2>1. Shipping Information</h2>
+            <p>Where should we deliver your order?</p>
+
+            <div class="form-group">
+              <label for="shippingFullName">Full Name *</label>
+
+              <input
+                id="shippingFullName"
+                type="text"
+                formControlName="shippingFullName"
+                placeholder="Enter your full name">
+
+              @if (checkoutForm.controls.shippingFullName.touched &&
+                   checkoutForm.controls.shippingFullName.invalid) {
+                <small class="field-error">
+                  Please enter your name (maximum 100 characters).
+                </small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="phoneNumber">Phone Number *</label>
+
+              <input
+                id="phoneNumber"
+                type="tel"
+                formControlName="phoneNumber"
+                placeholder="10-digit mobile number"
+                maxlength="10">
+
+              @if (checkoutForm.controls.phoneNumber.touched &&
+                   checkoutForm.controls.phoneNumber.invalid) {
+                <small class="field-error">
+                  Enter a valid 10-digit phone number.
+                </small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="addressLine1">Address Line 1 *</label>
+
+              <input
+                id="addressLine1"
+                type="text"
+                formControlName="addressLine1"
+                placeholder="House number, street name">
+
+              @if (checkoutForm.controls.addressLine1.touched &&
+                   checkoutForm.controls.addressLine1.invalid) {
+                <small class="field-error">
+                  Please enter your delivery address.
+                </small>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="addressLine2">Address Line 2</label>
+
+              <input
+                id="addressLine2"
+                type="text"
+                formControlName="addressLine2"
+                placeholder="Apartment, landmark (optional)">
+            </div>
+
+            <div class="form-row">
+
+              <div class="form-group">
+                <label for="city">City *</label>
+
+                <input
+                  id="city"
+                  type="text"
+                  formControlName="city"
+                  placeholder="City">
+              </div>
+
+              <div class="form-group">
+                <label for="state">State *</label>
+
+                <input
+                  id="state"
+                  type="text"
+                  formControlName="state"
+                  placeholder="State">
+              </div>
+
+            </div>
+
+            <div class="form-row">
+
+              <div class="form-group">
+                <label for="postalCode">Postal Code *</label>
+
+                <input
+                  id="postalCode"
+                  type="text"
+                  formControlName="postalCode"
+                  placeholder="6-digit PIN code"
+                  maxlength="6">
+
+                @if (checkoutForm.controls.postalCode.touched &&
+                     checkoutForm.controls.postalCode.invalid) {
+                  <small class="field-error">
+                    Enter a valid 6-digit PIN code.
+                  </small>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="country">Country *</label>
+
+                <input
+                  id="country"
+                  type="text"
+                  formControlName="country">
+              </div>
+
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2>2. Payment Method</h2>
+            <p>Choose how you would like to pay.</p>
+
+            <div class="payment-options">
+
+              <label class="payment-option">
+                <input
+                  type="radio"
+                  formControlName="paymentMethod"
+                  value="UPI">
+                <span>
+                  <strong>UPI</strong>
+                  <small>Simulated online payment</small>
+                </span>
+              </label>
+
+              <label class="payment-option">
+                <input
+                  type="radio"
+                  formControlName="paymentMethod"
+                  value="Card">
+                <span>
+                  <strong>Credit / Debit Card</strong>
+                  <small>Simulated online payment</small>
+                </span>
+              </label>
+
+              <label class="payment-option">
+                <input
+                  type="radio"
+                  formControlName="paymentMethod"
+                  value="CashOnDelivery">
+                <span>
+                  <strong>Cash on Delivery</strong>
+                  <small>Pay when your order arrives</small>
+                </span>
+              </label>
+
+            </div>
+          </section>
+
+          <button
+            type="submit"
+            class="place-order-button"
+            [disabled]="isSubmitting">
+
+            {{ isSubmitting ? 'Placing Order...' : 'Place Order' }}
+
+          </button>
+
+        </form>
+
+        <!-- Order Summary -->
+        <aside class="checkout-summary">
+
+          <h2>Order Summary</h2>
+
+          @for (item of cart.items; track item.cartItemId) {
+            <div class="summary-product">
+              <div>
+                <strong>{{ item.productName }}</strong>
+                <small>Quantity: {{ item.quantity }}</small>
+              </div>
+
+              <strong>
+                {{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+          }
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>
+              {{ subtotal | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping Fee</span>
+            <strong>
+              {{ shippingFee | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="summary-total">
+            <span>Total Amount</span>
+            <strong>
+              {{ totalAmount | currency:'INR':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+
+          <p class="secure-note">
+            Your order details will be securely processed.
+          </p>
+
+        </aside>
+
+      </div>
+    }
+
+  </section>
+</div>

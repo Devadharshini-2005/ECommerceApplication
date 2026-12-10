@@ -3,6 +3,8 @@ import { provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthService } from '../../core/services/auth';
+import { CartService } from '../../core/services/cart.service';
+import { of } from 'rxjs';
 import { CustomerLayout } from './customer-layout';
 
 describe('CustomerLayout', () => {
@@ -17,6 +19,13 @@ describe('CustomerLayout', () => {
       imports: [CustomerLayout],
       providers: [
         { provide: AuthService, useValue: auth },
+        {
+          provide: CartService,
+          useValue: {
+            cart$: of({ cartId: 1, items: [], totalItems: 0, totalAmount: 0 }),
+            getCart: vi.fn(() => of({ cartId: 1, items: [], totalItems: 0, totalAmount: 0 }))
+          }
+        },
         provideRouter([])
       ]
     }).compileComponents();

@@ -11,6 +11,19 @@
   <!-- Products Content -->
   <section class="products-content">
 
+    <!-- Cart Feedback -->
+    @if (cartMessage) {
+      <div class="cart-feedback cart-success">
+        {{ cartMessage }}
+      </div>
+    }
+
+    @if (cartError) {
+      <div class="cart-feedback cart-error">
+        {{ cartError }}
+      </div>
+    }
+
     <!-- Products Heading -->
     <div class="products-heading">
       <div>
@@ -27,8 +40,8 @@
 
       <div class="heading-actions">
         <span class="product-count">
-          {{ products.length }}
-          {{ products.length === 1 ? 'Product' : 'Products' }}
+          {{ totalCount }}
+          {{ totalCount === 1 ? 'Product' : 'Products' }}
         </span>
 
         @if (selectedCategoryId !== null) {
@@ -38,6 +51,40 @@
             ← View All Products
           </a>
         }
+      </div>
+    </div>
+
+    <!-- Search and Sorting -->
+    <div class="product-toolbar">
+
+      <div class="search-box">
+        <input
+          type="search"
+          placeholder="Search products..."
+          [value]="searchTerm"
+          (input)="onSearchChange($any($event.target).value)">
+      </div>
+
+      <div class="sort-controls">
+
+        <select
+          [value]="sortBy"
+          (change)="onSortChange($any($event.target).value, sortOrder)">
+
+          <option value="name">Sort by Name</option>
+          <option value="price">Sort by Price</option>
+
+        </select>
+
+        <select
+          [value]="sortOrder"
+          (change)="onSortChange(sortBy, $any($event.target).value)">
+
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+
+        </select>
+
       </div>
     </div>
 
@@ -66,7 +113,7 @@
       <div class="message">
         <h3>No Products Found</h3>
         <p>
-          There are currently no products available in this category.
+          No products match your search or selected category.
         </p>
 
         @if (selectedCategoryId !== null) {
@@ -119,11 +166,52 @@
                 </span>
 
               </div>
+
+              <!-- Add to Cart -->
+              <button
+                class="add-to-cart-button"
+                (click)="addToCart(product.productId)"
+                [disabled]="addingProductId === product.productId || product.stockQuantity <= 0">
+
+                @if (addingProductId === product.productId) {
+                  Adding...
+                } @else {
+                  Add to Cart
+                }
+
+              </button>
+
             </div>
           </article>
         }
 
       </div>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+        <div class="pagination">
+
+          <button
+            type="button"
+            [disabled]="pageNumber <= 1 || isLoading"
+            (click)="changePage(pageNumber - 1)">
+            Previous
+          </button>
+
+          <span>
+            Page {{ pageNumber }} of {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            [disabled]="pageNumber >= totalPages || isLoading"
+            (click)="changePage(pageNumber + 1)">
+            Next
+          </button>
+
+        </div>
+      }
+
     }
 
   </section>

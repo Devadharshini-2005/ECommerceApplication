@@ -79,8 +79,8 @@ export class CustomerCart implements OnInit {
     this.cartService.removeCartItem(cartItemId).subscribe({
       next: () => {
         this.removingItemId = null;
-        this.successMessage = 'Product removed from your cart.';
         this.loadCart();
+        this.successMessage = 'Product removed from your cart.';
       },
       error: (error) => {
         console.error('Error removing cart item:', error);

@@ -1,0 +1,208 @@
+
+<div class="inventory-page">
+
+  <section class="inventory-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Inventory Management</h1>
+      <p>Monitor stock levels and manage inventory movements.</p>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="inventory-stats">
+
+    <article class="stat-card">
+      <span>Total Movements</span>
+      <h2>{{ totalMovements() }}</h2>
+    </article>
+
+    <article class="stat-card">
+      <span>Stock In Movements</span>
+      <h2>{{ stockInCount() }}</h2>
+    </article>
+
+    <article class="stat-card">
+      <span>Stock Out Movements</span>
+      <h2>{{ stockOutCount() }}</h2>
+    </article>
+
+  </section>
+
+  <!-- Stock Adjustment -->
+  <section class="inventory-form-section">
+
+    <h2>Adjust Product Stock</h2>
+    <p>Add stock, remove stock or record an adjustment.</p>
+
+    <form (ngSubmit)="adjustStock()">
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="product">Select Product</label>
+
+          <select
+            id="product"
+            required
+            [value]="productId() ?? ''"
+            (change)="onProductChange($any($event.target).value)">
+
+            <option value="">Choose a product</option>
+
+            @for (product of products(); track product.productId) {
+              <option [value]="product.productId">
+                {{ product.productName }}
+              </option>
+            }
+
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="movementType">Movement Type</label>
+
+          <select
+            id="movementType"
+            [value]="movementType()"
+            (change)="onMovementTypeChange($any($event.target).value)">
+
+            <option value="StockIn">Stock In</option>
+            <option value="StockOut">Stock Out</option>
+            <option value="Adjustment">Adjustment</option>
+
+          </select>
+        </div>
+
+       
+  <div class="form-group">
+    <label for="quantity">Quantity</label>
+
+  <input
+    id="quantity"
+    type="number"
+    [min]="movementType() === 'Adjustment' ? null : 1"
+    step="1"
+    required
+    [value]="quantity()"
+    (input)="onQuantityChange($any($event.target).value)">
+
+  @if (movementType() === 'Adjustment') {
+    <small>Enter a positive or negative value. Zero is not allowed.</small>
+  }
+  @else {
+    <small>Enter a positive whole number.</small>
+  }
+</div>
+
+
+        <div class="form-group">
+          <label for="notes">Notes</label>
+
+          <input
+            id="notes"
+            type="text"
+            maxlength="250"
+            placeholder="Enter reason for stock movement"
+            [value]="notes()"
+            (input)="onNotesChange($any($event.target).value)">
+        </div>
+
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="submitting() || products().length === 0">
+
+        {{ submitting() ? 'Updating...' : 'Update Stock' }}
+
+      </button>
+
+    </form>
+
+    @if (successMessage()) {
+      <div class="success-message">
+        {{ successMessage() }}
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
+
+  </section>
+
+  <!-- Inventory History -->
+  <section class="history-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Inventory History</h2>
+        <p>Recent stock movements across your products.</p>
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadMovements()"
+        [disabled]="loading()">
+        Refresh
+      </button>
+    </div>
+
+    @if (loading()) {
+      <p class="status-message">Loading inventory history...</p>
+    }
+    @else if (movements().length === 0) {
+      <p class="status-message">No inventory movements found.</p>
+    }
+    @else {
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Movement</th>
+              <th>Quantity Changed</th>
+              <th>Stock After</th>
+              <th>Notes</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of movements(); track item.inventoryId) {
+              <tr>
+                <td>{{ item.productName }}</td>
+
+                <td>
+                  <span
+                    class="movement-badge"
+                    [class.stock-in]="item.movementType === 'StockIn'"
+                    [class.stock-out]="item.movementType === 'StockOut'"
+                    [class.adjustment]="item.movementType === 'Adjustment'">
+
+                    {{ item.movementType }}
+
+                  </span>
+                </td>
+
+                <td>{{ item.quantityChanged }}</td>
+                <td>{{ item.stockAfter }}</td>
+                <td>{{ item.notes || '—' }}</td>
+                <td>{{ item.createdAt | date:'medium' }}</td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+
+      </div>
+    }
+
+  </section>
+
+</div>

@@ -21,6 +21,47 @@
       </div>
     </section>
 
+    <!-- Dashboard Statistics -->
+    @if (loading()) {
+      <section class="dashboard-status">
+        Loading dashboard statistics...
+      </section>
+    }
+
+    @if (errorMessage()) {
+      <section class="dashboard-error">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadDashboard()">
+          Retry
+        </button>
+      </section>
+    }
+
+    @if (hasDashboardData()) {
+      <section class="stats-grid">
+
+        <article class="stat-card">
+          <span>Total Products</span>
+          <h3>{{ totalProducts() }}</h3>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Orders</span>
+          <h3>{{ totalOrders() }}</h3>
+        </article>
+
+        <article class="stat-card">
+          <span>Total Revenue</span>
+          <h3>{{ totalRevenue() | currency:'INR':'symbol':'1.2-2' }}</h3>
+        </article>
+
+        <article class="stat-card">
+          <span>Low Stock Products</span>
+          <h3>{{ lowStockProducts() }}</h3>
+        </article>
+
+      </section>
+    }
     <!-- Management Cards -->
     <section class="management-grid">
 

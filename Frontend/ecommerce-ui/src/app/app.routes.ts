@@ -48,6 +48,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/categories/categories')
             .then(m => m.Categories)
+      },
+      {
+        path: 'inventory',
+        loadComponent: () =>
+          import('./features/admin/inventory/inventory')
+            .then(m => m.InventoryComponent)
       }
     ]
   },

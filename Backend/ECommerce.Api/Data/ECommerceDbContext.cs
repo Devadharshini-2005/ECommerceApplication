@@ -16,6 +16,7 @@ public class ECommerceDbContext(DbContextOptions<ECommerceDbContext> options)
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<Payment> Payments => Set<Payment>();
 
+    public DbSet<Inventory> Inventories => Set<Inventory>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -328,5 +329,41 @@ public class ECommerceDbContext(DbContextOptions<ECommerceDbContext> options)
                     "[PaymentMethod] IN ('UPI', 'Card', 'CashOnDelivery')");
             });
         });
+
+        // INVENTORY CONFIGURATION
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasKey(x => x.InventoryId);
+
+            entity.Property(x => x.MovementType)
+                .HasMaxLength(30)
+                .IsRequired();
+
+            entity.Property(x => x.Notes)
+                .HasMaxLength(250);
+
+            entity.Property(x => x.CreatedAt)
+                .HasColumnType("datetime2");
+
+            entity.HasOne(x => x.Product)
+                .WithMany(x => x.InventoryTransactions)
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(x => x.ProductId);
+            entity.HasIndex(x => x.CreatedAt);
+
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_Inventories_StockAfter",
+                    "[StockAfter] >= 0");
+
+                t.HasCheckConstraint(
+                    "CK_Inventories_MovementType",
+                    "[MovementType] IN ('StockIn', 'StockOut', 'Adjustment')");
+            });
+        });
+
     }
 }

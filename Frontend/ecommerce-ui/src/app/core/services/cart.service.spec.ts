@@ -90,6 +90,10 @@ describe('CartService', () => {
     expect(request.request.body).toEqual(requestData);
 
     request.flush(mockCart);
+
+    let cart: Cart | null = null;
+    service.cart$.subscribe(value => cart = value);
+    expect(cart).toEqual(mockCart);
   });
 
   it('should update a cart item quantity', () => {
@@ -113,5 +117,22 @@ describe('CartService', () => {
     expect(request.request.method).toBe('DELETE');
 
     request.flush(null);
+  });
+
+  it('should propagate cart API failures without emitting a successful cart', () => {
+    let status: number | undefined;
+    service.getCart().subscribe({
+      error: error => status = error.status
+    });
+
+    httpMock.expectOne(apiUrl).flush('Unavailable', {
+      status: 503,
+      statusText: 'Service Unavailable'
+    });
+
+    expect(status).toBe(503);
+    let cart: Cart | null = null;
+    service.cart$.subscribe(value => cart = value);
+    expect(cart).toBeNull();
   });
 });

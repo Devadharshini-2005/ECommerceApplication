@@ -7,7 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../environments/environment';
-import { ProductRequest } from '../../models/product.model';
+import { ProductRequest, ProductSearchResponse } from '../../models/product.model';
 import { ProductService } from './product.service';
 
 describe('ProductService', () => {
@@ -49,6 +49,46 @@ describe('ProductService', () => {
 
     service.getById(7).subscribe(result => expect(result).toEqual(product));
     http.expectOne({ method: 'GET', url: `${url}/7` }).flush(product);
+  });
+
+  it('searches products with the supplied filters and pagination', () => {
+    const request = {
+      searchTerm: 'mug',
+      categoryId: 2,
+      minPrice: 5,
+      maxPrice: 20,
+      sortBy: 'price',
+      sortOrder: 'desc',
+      pageNumber: 2,
+      pageSize: 5
+    };
+    const response = {
+      products: [product],
+      totalCount: 1,
+      pageNumber: 2,
+      pageSize: 5,
+      totalPages: 1
+    };
+    let result: ProductSearchResponse | undefined;
+
+    service.search(request).subscribe(value => result = value);
+    const search = http.expectOne(candidate =>
+      candidate.method === 'GET' && candidate.url === `${url}/search`
+    );
+    expect(search.request.params.keys()).toEqual([
+      'SearchTerm', 'CategoryId', 'MinPrice', 'MaxPrice',
+      'SortBy', 'SortOrder', 'PageNumber', 'PageSize'
+    ]);
+    expect(search.request.params.get('SearchTerm')).toBe('mug');
+    expect(search.request.params.get('CategoryId')).toBe('2');
+    expect(search.request.params.get('MinPrice')).toBe('5');
+    expect(search.request.params.get('MaxPrice')).toBe('20');
+    expect(search.request.params.get('SortBy')).toBe('price');
+    expect(search.request.params.get('SortOrder')).toBe('desc');
+    expect(search.request.params.get('PageNumber')).toBe('2');
+    expect(search.request.params.get('PageSize')).toBe('5');
+    search.flush(response);
+    expect(result).toEqual(response);
   });
 
   it('sends create and update payloads', () => {

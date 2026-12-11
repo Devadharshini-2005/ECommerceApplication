@@ -54,6 +54,10 @@ describe('Products', () => {
     expect(component.categories).toEqual([]);
     expect(products.getAll).toHaveBeenCalledOnce();
     expect(categories.getAll).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.textContent).toContain('Mug');
+    expect(
+      fixture.nativeElement.querySelector('form button[type="submit"]').disabled
+    ).toBe(true);
   });
 
   it('creates a product, resets the form, and reloads products', () => {

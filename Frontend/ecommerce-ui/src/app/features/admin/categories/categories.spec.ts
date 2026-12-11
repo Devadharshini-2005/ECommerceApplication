@@ -40,6 +40,10 @@ describe('Categories', () => {
   it('loads categories on initialization', () => {
     expect(component.categories).toEqual([category]);
     expect(service.getAll).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.textContent).toContain('Books');
+    expect(
+      fixture.nativeElement.querySelector('input[name="categoryName"]').required
+    ).toBe(true);
   });
 
   it('creates a category, resets the form, and reloads the list', () => {

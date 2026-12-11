@@ -55,6 +55,11 @@ describe('CustomerCart', () => {
     expect(component).toBeTruthy();
     expect(component.cart).toEqual(mockCart);
     expect(component.isLoading).toBe(false);
+    expect(cartService.getCart).toHaveBeenCalledOnce();
+    expect(fixture.nativeElement.textContent).toContain('Laptop');
+    expect(
+      fixture.nativeElement.querySelector('a.checkout-button').getAttribute('href')
+    ).toBe('/customer/checkout');
   });
 
   it('shows an empty cart', () => {

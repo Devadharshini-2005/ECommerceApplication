@@ -29,6 +29,18 @@ describe('AdminLayout', () => {
 
   it('creates and logs out to the public home page', () => {
     expect(component).toBeTruthy();
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Dashboard');
+    expect(text).toContain('Products');
+    expect(text).toContain('Categories');
+    expect(text).toContain('Inventory');
+    expect(fixture.nativeElement.querySelector('router-outlet')).toBeTruthy();
+    const links = fixture.nativeElement.querySelectorAll(
+      'a'
+    ) as NodeListOf<HTMLAnchorElement>;
+    expect(Array.from(links, link => link.getAttribute('href')))
+      .toContain('/admin/inventory');
+
     component.logout();
     expect(auth.logout).toHaveBeenCalledOnce();
     expect(router.navigate).toHaveBeenCalledWith(['/']);

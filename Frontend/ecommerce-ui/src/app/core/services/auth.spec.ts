@@ -51,6 +51,8 @@ describe('AuthService', () => {
 
   it('should return false when user is not logged in', () => {
     expect(service.isLoggedIn()).toBe(false);
+    expect(service.getToken()).toBeNull();
+    expect(service.getUser()).toBeNull();
     expect(service.getRole()).toBeNull();
   });
 
@@ -82,6 +84,7 @@ describe('AuthService', () => {
     );
 
     expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(loginData);
 
     request.flush(mockResponse);
 

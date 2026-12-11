@@ -72,6 +72,8 @@ describe('CustomerOrders', () => {
     expect(component).toBeTruthy();
     expect(component.orders).toEqual([pendingOrder]);
     expect(component.successMessage).toContain('order #42');
+    expect(fixture.nativeElement.textContent).toContain('Laptop');
+    expect(fixture.nativeElement.textContent).toContain('Test Customer');
   });
 
   it('shows empty history and loading/error states', () => {

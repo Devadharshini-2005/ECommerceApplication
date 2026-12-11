@@ -35,6 +35,10 @@ describe('CustomerCategories', () => {
     expect(component.categories).toEqual([category]);
     expect(component.isLoading).toBe(false);
     expect(component.errorMessage).toBe('');
+    expect(fixture.nativeElement.textContent).toContain('Kitchen');
+    expect(
+      fixture.nativeElement.querySelector('.category-link').getAttribute('href')
+    ).toBe('/customer/products?categoryId=2');
   });
 
   it('supports an empty category list', () => {

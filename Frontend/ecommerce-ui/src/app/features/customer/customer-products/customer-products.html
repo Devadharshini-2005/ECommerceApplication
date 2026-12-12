@@ -13,13 +13,13 @@
 
     <!-- Cart Feedback -->
     @if (cartMessage) {
-      <div class="cart-feedback cart-success">
+      <div class="cart-feedback cart-success" role="status" aria-live="polite">
         {{ cartMessage }}
       </div>
     }
 
     @if (cartError) {
-      <div class="cart-feedback cart-error">
+      <div class="cart-feedback cart-error" role="alert">
         {{ cartError }}
       </div>
     }
@@ -59,7 +59,9 @@
 
       <div class="search-box">
         <input
+          id="productSearch"
           type="search"
+          aria-label="Search products"
           placeholder="Search products..."
           [value]="searchTerm"
           (input)="onSearchChange($any($event.target).value)">
@@ -68,6 +70,7 @@
       <div class="sort-controls">
 
         <select
+          aria-label="Sort products by"
           [value]="sortBy"
           (change)="onSortChange($any($event.target).value, sortOrder)">
 
@@ -77,6 +80,7 @@
         </select>
 
         <select
+          aria-label="Sort order"
           [value]="sortOrder"
           (change)="onSortChange(sortBy, $any($event.target).value)">
 
@@ -90,14 +94,14 @@
 
     <!-- Loading -->
     @if (isLoading) {
-      <div class="message">
+      <div class="message" role="status" aria-live="polite">
         <p>Loading products...</p>
       </div>
     }
 
     <!-- Error -->
     @else if (errorMessage) {
-      <div class="message error">
+      <div class="message error" role="alert">
         <p>{{ errorMessage }}</p>
 
         <button
@@ -110,7 +114,7 @@
 
     <!-- No Products -->
     @else if (products.length === 0) {
-      <div class="message">
+      <div class="message" role="status">
         <h3>No Products Found</h3>
         <p>
           No products match your search or selected category.
@@ -134,7 +138,7 @@
           <article class="product-card">
 
             <div class="product-image">
-              <span>🛍️</span>
+              <span aria-hidden="true">🛍️</span>
             </div>
 
             <div class="product-details">
@@ -169,6 +173,8 @@
 
               <!-- Add to Cart -->
               <button
+                type="button"
+                [attr.aria-label]="'Add ' + product.productName + ' to cart'"
                 class="add-to-cart-button"
                 (click)="addToCart(product.productId)"
                 [disabled]="addingProductId === product.productId || product.stockQuantity <= 0">

@@ -89,6 +89,10 @@ describe('CustomerOrders', () => {
     component.loadOrders();
     expect(component.errorMessage).toBe('Unable to load your orders. Please try again.');
     expect(component.isLoading).toBe(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No orders yet');
+    expect(fixture.nativeElement.textContent).toContain('Try Again');
     errorSpy.mockRestore();
   });
 
@@ -119,7 +123,10 @@ describe('CustomerOrders', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     orderService.cancelOrder.mockReturnValueOnce(
-      throwError(() => ({ error: { message: 'Cannot cancel shipped order' } }))
+      throwError(() => ({
+        status: 400,
+        error: { message: 'Cannot cancel shipped order' }
+      }))
     );
 
     component.cancelOrder(42);

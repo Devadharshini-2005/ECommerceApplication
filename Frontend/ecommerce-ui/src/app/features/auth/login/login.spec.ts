@@ -36,6 +36,20 @@ describe('Login', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
+  it('explains why the user was redirected after their session expired', () => {
+    Object.defineProperty(router, 'url', {
+      configurable: true,
+      get: () => '/login?sessionExpired=true'
+    });
+    fixture.destroy();
+    fixture = TestBed.createComponent(Login);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.errorMessage)
+      .toBe('Your session expired. Please sign in again.');
+  });
+
   it('submits trimmed email and routes admins to the admin area', () => {
     auth.login.mockReturnValue(of({ role: 'Admin' }));
     component.email = ' admin@example.com ';
@@ -59,10 +73,11 @@ describe('Login', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/customer']);
 
     auth.login.mockReturnValueOnce(throwError(() => ({
+      status: 401,
       error: { message: 'Account disabled' }
     })));
     component.onLogin();
-    expect(component.errorMessage).toBe('Account disabled');
+    expect(component.errorMessage).toContain('credentials are invalid');
     expect(component.isLoading).toBe(false);
   });
 });

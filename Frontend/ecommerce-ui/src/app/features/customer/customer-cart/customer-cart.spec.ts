@@ -99,7 +99,10 @@ describe('CustomerCart', () => {
   it('handles quantity update failures', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     cartService.updateCartItem.mockReturnValueOnce(
-      throwError(() => ({ error: { message: 'Insufficient stock' } }))
+      throwError(() => ({
+        status: 400,
+        error: { message: 'Insufficient stock' }
+      }))
     );
     component.updateQuantity(10, 3);
 

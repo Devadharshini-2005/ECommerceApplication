@@ -44,3 +44,16 @@ export interface Order {
   paymentStatus: string;
   transactionReference?: string;
 }
+
+export type OrderStatus =
+  | 'Pending'
+  | 'Confirmed'
+  | 'Processing'
+  | 'Shipped'
+  | 'Delivered'
+  | 'Cancelled';
+
+export interface AdminOrder extends Order {
+  customerName: string;
+  customerEmail: string;
+}

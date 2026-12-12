@@ -23,12 +23,12 @@
     </div>
 
     @if (isLoading) {
-      <div class="message">
+      <div class="message" role="status" aria-live="polite">
         Loading categories...
       </div>
     }
     @else if (errorMessage) {
-      <div class="message error">
+      <div class="message error" role="alert">
         <p>{{ errorMessage }}</p>
 
         <button class="retry-button" (click)="loadCategories()">
@@ -37,7 +37,7 @@
       </div>
     }
     @else if (categories.length === 0) {
-      <div class="message">
+      <div class="message" role="status">
         <h3>No Categories Available</h3>
         <p>Please check back later.</p>
       </div>
@@ -51,7 +51,7 @@
           <article class="category-card">
 
             <div class="category-image">
-              <span>🛍️</span>
+              <span aria-hidden="true">🛍️</span>
             </div>
 
             <div class="category-details">

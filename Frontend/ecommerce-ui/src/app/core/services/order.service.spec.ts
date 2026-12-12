@@ -7,7 +7,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { environment } from '../../../environments/environment';
-import { CheckoutRequest, Order } from '../../models/order.model';
+import {
+  AdminOrder,
+  CheckoutRequest,
+  Order
+} from '../../models/order.model';
 import { OrderService } from './order.service';
 
 describe('OrderService', () => {
@@ -43,6 +47,13 @@ describe('OrderService', () => {
     items: [],
     paymentMethod: 'UPI',
     paymentStatus: 'Paid'
+  };
+
+  const adminOrder: AdminOrder = {
+    ...order,
+    status: 'Confirmed',
+    customerName: 'Test Customer',
+    customerEmail: 'customer@example.com'
   };
 
   beforeEach(() => {
@@ -119,5 +130,46 @@ describe('OrderService', () => {
     request.flush({ message: 'Order cancelled successfully' });
 
     expect(result?.message).toBe('Order cancelled successfully');
+  });
+
+  it('should retrieve all orders for the Admin endpoint', () => {
+    let result: AdminOrder[] | undefined;
+    service.getAllForAdmin().subscribe(value => result = value);
+
+    const request = httpMock.expectOne(
+      `${environment.apiBaseUrl}/admin/orders`
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush([adminOrder]);
+
+    expect(result).toEqual([adminOrder]);
+  });
+
+  it('should retrieve Admin order details', () => {
+    let result: AdminOrder | undefined;
+    service.getForAdmin(42).subscribe(value => result = value);
+
+    const request = httpMock.expectOne(
+      `${environment.apiBaseUrl}/admin/orders/42`
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush(adminOrder);
+
+    expect(result).toEqual(adminOrder);
+  });
+
+  it('should update order status through the Admin endpoint', () => {
+    let result: AdminOrder | undefined;
+    service.updateStatusForAdmin(42, 'Processing')
+      .subscribe(value => result = value);
+
+    const request = httpMock.expectOne(
+      `${environment.apiBaseUrl}/admin/orders/42/status`
+    );
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ status: 'Processing' });
+    request.flush({ ...adminOrder, status: 'Processing' });
+
+    expect(result?.status).toBe('Processing');
   });
 });

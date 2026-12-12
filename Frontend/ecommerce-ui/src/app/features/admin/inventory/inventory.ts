@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 
 import { InventoryService } from '../../../core/services/inventory.service';
 import { ProductService } from '../../../core/services/product.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 import {
   Inventory,
@@ -38,9 +39,11 @@ export class InventoryComponent implements OnInit {
   products = signal<Product[]>([]);
 
   loading = signal<boolean>(true);
+  productsLoading = signal<boolean>(true);
   submitting = signal<boolean>(false);
 
   errorMessage = signal<string | null>(null);
+  inventoryLoadError = signal<string | null>(null);
   successMessage = signal<string | null>(null);
 
   // Form fields
@@ -66,20 +69,27 @@ export class InventoryComponent implements OnInit {
   }
 
   loadProducts(): void {
+    this.productsLoading.set(true);
+
     this.productService.getAll().subscribe({
       next: (data) => {
         this.products.set(data);
+        this.productsLoading.set(false);
       },
       error: (error) => {
         console.error('Product loading failed:', error);
-        this.errorMessage.set('Unable to load products.');
+        this.errorMessage.set(getHttpErrorMessage(
+          error,
+          'Unable to load products.'
+        ));
+        this.productsLoading.set(false);
       }
     });
   }
 
   loadMovements(): void {
     this.loading.set(true);
-    this.errorMessage.set(null);
+    this.inventoryLoadError.set(null);
 
     this.inventoryService.getAllMovements().subscribe({
       next: (data) => {
@@ -89,10 +99,10 @@ export class InventoryComponent implements OnInit {
       error: (error) => {
         console.error('Inventory loading failed:', error);
 
-        this.errorMessage.set(
-          error.error?.message ?? 'Unable to load inventory history.'
-        );
-
+        this.inventoryLoadError.set(getHttpErrorMessage(
+          error,
+          'Unable to load inventory history.'
+        ));
         this.loading.set(false);
       }
     });
@@ -155,9 +165,10 @@ adjustStock(): void {
     error: (error) => {
       console.error('Stock adjustment failed:', error);
 
-      this.errorMessage.set(
-        error.error?.message ?? 'Unable to update inventory.'
-      );
+      this.errorMessage.set(getHttpErrorMessage(
+        error,
+        'Unable to update inventory.'
+      ));
 
       this.submitting.set(false);
     }

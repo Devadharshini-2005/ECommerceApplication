@@ -22,7 +22,7 @@ describe('application routes', () => {
     const customer = routes.find(route => route.path === 'customer');
 
     expect(admin?.children?.map(route => route.path)).toEqual([
-      '', 'dashboard', 'products', 'categories', 'inventory'
+      '', 'dashboard', 'products', 'categories', 'inventory', 'orders'
     ]);
     expect(customer?.children?.map(route => route.path)).toEqual([
       '', 'dashboard', 'products', 'categories', 'cart', 'checkout', 'orders'
@@ -41,6 +41,8 @@ describe('application routes', () => {
         .then(m => m.Categories)],
       ['admin/inventory', () => import('./features/admin/inventory/inventory')
         .then(m => m.InventoryComponent)],
+      ['admin/orders', () => import('./features/admin/orders/orders')
+        .then(m => m.AdminOrders)],
       ['customer', () => import('./layouts/customer-layout/customer-layout')
         .then(m => m.CustomerLayout)],
       ['customer/dashboard', () => import('./features/customer/customer-dashboard/customer-dashboard')

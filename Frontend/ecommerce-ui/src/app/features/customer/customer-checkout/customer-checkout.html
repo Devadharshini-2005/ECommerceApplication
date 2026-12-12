@@ -21,13 +21,13 @@
     </div>
 
     @if (isLoading) {
-      <div class="message">
+      <div class="message" role="status" aria-live="polite">
         Loading checkout details...
       </div>
     }
 
     @else if (errorMessage && !cart) {
-      <div class="message error">
+      <div class="message error" role="alert">
         {{ errorMessage }}
 
         <button type="button" (click)="loadCart()">
@@ -50,7 +50,7 @@
     @else {
 
       @if (errorMessage) {
-        <div class="error-message">
+        <div class="error-message" role="alert">
           {{ errorMessage }}
         </div>
       }
@@ -74,11 +74,13 @@
                 id="shippingFullName"
                 type="text"
                 formControlName="shippingFullName"
+                [attr.aria-invalid]="checkoutForm.controls.shippingFullName.touched && checkoutForm.controls.shippingFullName.invalid"
+                aria-describedby="shippingFullNameError"
                 placeholder="Enter your full name">
 
               @if (checkoutForm.controls.shippingFullName.touched &&
                    checkoutForm.controls.shippingFullName.invalid) {
-                <small class="field-error">
+                <small id="shippingFullNameError" class="field-error">
                   Please enter your name (maximum 100 characters).
                 </small>
               }
@@ -91,12 +93,14 @@
                 id="phoneNumber"
                 type="tel"
                 formControlName="phoneNumber"
+                [attr.aria-invalid]="checkoutForm.controls.phoneNumber.touched && checkoutForm.controls.phoneNumber.invalid"
+                aria-describedby="phoneNumberError"
                 placeholder="10-digit mobile number"
                 maxlength="10">
 
               @if (checkoutForm.controls.phoneNumber.touched &&
                    checkoutForm.controls.phoneNumber.invalid) {
-                <small class="field-error">
+                <small id="phoneNumberError" class="field-error">
                   Enter a valid 10-digit phone number.
                 </small>
               }
@@ -109,11 +113,13 @@
                 id="addressLine1"
                 type="text"
                 formControlName="addressLine1"
+                [attr.aria-invalid]="checkoutForm.controls.addressLine1.touched && checkoutForm.controls.addressLine1.invalid"
+                aria-describedby="addressLine1Error"
                 placeholder="House number, street name">
 
               @if (checkoutForm.controls.addressLine1.touched &&
                    checkoutForm.controls.addressLine1.invalid) {
-                <small class="field-error">
+                <small id="addressLine1Error" class="field-error">
                   Please enter your delivery address.
                 </small>
               }
@@ -138,7 +144,12 @@
                   id="city"
                   type="text"
                   formControlName="city"
+                  [attr.aria-invalid]="checkoutForm.controls.city.touched && checkoutForm.controls.city.invalid"
+                  aria-describedby="cityError"
                   placeholder="City">
+                @if (checkoutForm.controls.city.touched && checkoutForm.controls.city.invalid) {
+                  <small id="cityError" class="field-error">Enter your city.</small>
+                }
               </div>
 
               <div class="form-group">
@@ -148,7 +159,12 @@
                   id="state"
                   type="text"
                   formControlName="state"
+                  [attr.aria-invalid]="checkoutForm.controls.state.touched && checkoutForm.controls.state.invalid"
+                  aria-describedby="stateError"
                   placeholder="State">
+                @if (checkoutForm.controls.state.touched && checkoutForm.controls.state.invalid) {
+                  <small id="stateError" class="field-error">Enter your state.</small>
+                }
               </div>
 
             </div>
@@ -162,12 +178,14 @@
                   id="postalCode"
                   type="text"
                   formControlName="postalCode"
+                  [attr.aria-invalid]="checkoutForm.controls.postalCode.touched && checkoutForm.controls.postalCode.invalid"
+                  aria-describedby="postalCodeError"
                   placeholder="6-digit PIN code"
                   maxlength="6">
 
                 @if (checkoutForm.controls.postalCode.touched &&
                      checkoutForm.controls.postalCode.invalid) {
-                  <small class="field-error">
+                  <small id="postalCodeError" class="field-error">
                     Enter a valid 6-digit PIN code.
                   </small>
                 }
@@ -180,6 +198,9 @@
                   id="country"
                   type="text"
                   formControlName="country">
+                @if (checkoutForm.controls.country.touched && checkoutForm.controls.country.invalid) {
+                  <small id="countryError" class="field-error">Enter your country.</small>
+                }
               </div>
 
             </div>

@@ -75,6 +75,7 @@ describe('Register', () => {
 
   it('displays the backend error on registration failure', () => {
     auth.register.mockReturnValue(throwError(() => ({
+      status: 409,
       error: { message: 'Email is already registered' }
     })));
     component.fullName = 'Customer';

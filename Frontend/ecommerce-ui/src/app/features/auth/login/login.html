@@ -17,6 +17,9 @@
           name="email"
           [(ngModel)]="email"
           placeholder="Enter your email"
+          #emailField="ngModel"
+          [attr.aria-invalid]="emailField.invalid && emailField.touched"
+          aria-describedby="loginError"
           required
           email
         />
@@ -30,16 +33,20 @@
           name="password"
           [(ngModel)]="password"
           placeholder="Enter your password"
+          #passwordField="ngModel"
+          [attr.aria-invalid]="passwordField.invalid && passwordField.touched"
+          aria-describedby="loginError"
           required
         />
       </div>
 
       @if (errorMessage) {
-        <p class="error-message">{{ errorMessage }}</p>
+        <p id="loginError" class="error-message" role="alert">{{ errorMessage }}</p>
       }
 
       <button
         type="submit"
+        [attr.aria-busy]="isLoading"
         [disabled]="isLoading || loginForm.invalid">
 
         {{ isLoading ? 'Logging in...' : 'Login' }}

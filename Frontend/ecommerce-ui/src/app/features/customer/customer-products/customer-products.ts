@@ -22,6 +22,7 @@ import {
 
 import { ProductService } from '../../../core/services/product.service';
 import { CartService } from '../../../core/services/cart.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 import {
   Product,
@@ -91,8 +92,10 @@ export class CustomerProducts implements OnInit {
           catchError(error => {
             console.error('Error searching products:', error);
 
-            this.errorMessage =
-              'Unable to load products. Please try again.';
+            this.errorMessage = getHttpErrorMessage(
+              error,
+              'Unable to load products. Please try again.'
+            );
 
             return of(null);
           }),
@@ -131,7 +134,9 @@ export class CustomerProducts implements OnInit {
     });
 
     // Listen for category navigation.
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(params => {
 
       const categoryId = params.get('categoryId');
 
@@ -212,9 +217,10 @@ export class CustomerProducts implements OnInit {
 
         console.error('Error adding product to cart:', error);
 
-        this.cartError =
-          error.error?.message ||
-          'Unable to add product to cart. Please try again.';
+        this.cartError = getHttpErrorMessage(
+        error,
+        'Unable to add product to cart. Please try again.'
+        );
 
         this.addingProductId = null;
       }

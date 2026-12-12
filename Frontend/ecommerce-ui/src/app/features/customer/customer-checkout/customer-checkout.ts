@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { CartService } from '../../../core/services/cart.service';
 import { OrderService } from '../../../core/services/order.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 import { Cart } from '../../../models/cart.model';
 import { CheckoutRequest } from '../../../models/order.model';
 
@@ -84,7 +85,10 @@ export class CustomerCheckout implements OnInit {
       },
       error: (error) => {
         console.error('Error loading cart:', error);
-        this.errorMessage = 'Unable to load your cart.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load your cart.'
+        );
         this.isLoading = false;
       }
     });
@@ -122,9 +126,10 @@ export class CustomerCheckout implements OnInit {
       error: (error) => {
         console.error('Checkout failed:', error);
 
-        this.errorMessage =
-          error.error?.message ||
-          'Unable to place your order. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to place your order. Please try again.'
+        );
 
         this.isSubmitting = false;
       }

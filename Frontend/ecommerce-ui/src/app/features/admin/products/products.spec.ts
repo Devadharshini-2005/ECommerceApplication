@@ -60,6 +60,21 @@ describe('Products', () => {
     ).toBe(true);
   });
 
+  it('renders empty and retryable product list states', () => {
+    products.getAll.mockReturnValueOnce(of([]));
+    component.loadProducts();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No products available.');
+
+    products.getAll.mockReturnValueOnce(
+      throwError(() => new Error('offline'))
+    );
+    component.loadProducts();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Unable to load products.');
+    expect(fixture.nativeElement.textContent).toContain('Try Again');
+  });
+
   it('creates a product, resets the form, and reloads products', () => {
     component.form = {
       productName: 'New mug',
@@ -95,9 +110,10 @@ describe('Products', () => {
   it('reports load, save, and delete failures', () => {
     products.getAll.mockReturnValueOnce(throwError(() => new Error('offline')));
     component.loadProducts();
-    expect(component.errorMessage).toBe('Unable to load products.');
+    expect(component.productsErrorMessage).toBe('Unable to load products.');
 
     products.create.mockReturnValueOnce(throwError(() => ({
+      status: 400,
       error: { message: 'Invalid product' }
     })));
     component.save();

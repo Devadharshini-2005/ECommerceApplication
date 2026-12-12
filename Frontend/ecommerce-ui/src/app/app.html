@@ -4,7 +4,7 @@
     <div class="header-container">
 
       <a routerLink="/" class="brand">
-        <div class="brand-mark">E</div>
+        <div class="brand-mark" aria-hidden="true">E</div>
         <span>{{ title }}</span>
       </a>
 
@@ -73,7 +73,7 @@
       </div>
 
       <div class="hero-image">
-        <div class="image-circle">🛍️</div>
+        <div class="image-circle" aria-hidden="true">🛍️</div>
       </div>
     </section>
 
@@ -89,7 +89,7 @@
               My Dashboard
             </a>
 
-            <button class="logout-btn" (click)="logout()">
+            <button type="button" class="logout-btn" (click)="logout()">
               Logout
             </button>
           </div>
@@ -115,10 +115,10 @@
       </div>
 
       @if (isLoading) {
-        <p class="status-message">Loading products...</p>
+        <p class="status-message" role="status" aria-live="polite">Loading products...</p>
       }
       @else if (errorMessage) {
-        <div class="error-message">
+        <div class="error-message" role="alert">
           <p>{{ errorMessage }}</p>
           <button class="primary-btn" (click)="loadProducts()">
             Try Again
@@ -126,7 +126,7 @@
         </div>
       }
       @else if (products.length === 0) {
-        <p class="status-message">No products are available right now.</p>
+        <p class="status-message" role="status">No products are available right now.</p>
       }
       @else {
         <div class="product-grid" >
@@ -135,7 +135,7 @@
             <article class="product-card">
 
               <div class="product-image">
-                <span>🛍️</span>
+                <span aria-hidden="true">🛍️</span>
               </div>
 
               <div class="product-details">

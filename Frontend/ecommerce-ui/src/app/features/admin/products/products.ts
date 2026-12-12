@@ -6,6 +6,7 @@ import { ProductService } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { Product, ProductRequest } from '../../../models/product.model';
 import { Category } from '../../../models/category.model';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 @Component({
   selector: 'app-products',
@@ -31,6 +32,11 @@ export class Products implements OnInit {
   };
 
   editingId: number | null = null;
+  isProductsLoading = true;
+  isCategoriesLoading = true;
+  isSaving = false;
+  productsErrorMessage = '';
+  categoriesErrorMessage = '';
   errorMessage = '';
   successMessage = '';
 
@@ -40,16 +46,40 @@ export class Products implements OnInit {
   }
 
   loadProducts(): void {
+    this.isProductsLoading = true;
+    this.productsErrorMessage = '';
+
     this.productService.getAll().subscribe({
-      next: data => this.products = data,
-      error: () => this.errorMessage = 'Unable to load products.'
+      next: data => {
+        this.products = data;
+        this.isProductsLoading = false;
+      },
+      error: error => {
+        this.productsErrorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load products.'
+        );
+        this.isProductsLoading = false;
+      }
     });
   }
 
   loadCategories(): void {
+    this.isCategoriesLoading = true;
+    this.categoriesErrorMessage = '';
+
     this.categoryService.getAll().subscribe({
-      next: data => this.categories = data,
-      error: () => this.errorMessage = 'Unable to load categories.'
+      next: data => {
+        this.categories = data;
+        this.isCategoriesLoading = false;
+      },
+      error: error => {
+        this.categoriesErrorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load categories.'
+        );
+        this.isCategoriesLoading = false;
+      }
     });
   }
 
@@ -61,15 +91,20 @@ export class Products implements OnInit {
       ? this.productService.create(this.form)
       : this.productService.update(this.editingId, this.form);
 
+    this.isSaving = true;
     request.subscribe({
       next: () => {
+        this.isSaving = false;
         this.successMessage = 'Product saved successfully.';
         this.resetForm();
         this.loadProducts();
       },
       error: err => {
-        this.errorMessage =
-          err.error?.message ?? 'Unable to save product.';
+        this.isSaving = false;
+        this.errorMessage = getHttpErrorMessage(
+          err,
+          'Unable to save product.'
+        );
       }
     });
   }
@@ -94,7 +129,12 @@ export class Products implements OnInit {
         this.successMessage = 'Product deleted.';
         this.loadProducts();
       },
-      error: () => this.errorMessage = 'Unable to delete product.'
+      error: error => {
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to delete product.'
+        );
+      }
     });
   }
 

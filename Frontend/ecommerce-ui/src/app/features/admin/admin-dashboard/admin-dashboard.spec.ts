@@ -74,6 +74,20 @@ describe('AdminDashboard', () => {
     expect(text).toContain('Total Orders');
     expect(text).toContain('Low Stock Products');
     expect(text).toContain('1,250.50');
+    expect(text).toContain('₹1,250.50');
+  });
+
+  it('renders zero revenue when the API reports no successful payments', () => {
+    dashboard.getSummary.mockReturnValueOnce(of({
+      ...summary,
+      totalRevenue: 0
+    }));
+
+    component.loadDashboard();
+    fixture.detectChanges();
+
+    expect(component.totalRevenue()).toBe(0);
+    expect(fixture.nativeElement.textContent).toContain('₹0.00');
   });
 
   it('shows loading until the summary request completes', () => {
@@ -96,13 +110,16 @@ describe('AdminDashboard', () => {
   it('shows API errors and retries successfully', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     dashboard.getSummary.mockReturnValueOnce(throwError(() => ({
+      status: 503,
       error: { message: 'Dashboard unavailable' }
     })));
 
     component.loadDashboard();
     fixture.detectChanges();
 
-    expect(component.errorMessage()).toBe('Dashboard unavailable');
+    expect(component.errorMessage()).toBe(
+      'The service encountered a problem. Please try again later.'
+    );
     expect(component.loading()).toBe(false);
     expect(component.hasDashboardData()).toBe(true);
 

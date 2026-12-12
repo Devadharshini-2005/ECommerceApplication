@@ -3,8 +3,9 @@
   <h2>Category Management</h2>
 
   <form #categoryForm="ngForm" (ngSubmit)="save()">
-    <label>Category Name</label>
+    <label for="categoryName">Category Name</label>
     <input
+      id="categoryName"
       name="categoryName"
       [(ngModel)]="form.categoryName"
       required
@@ -13,27 +14,28 @@
       placeholder="Enter category name"
     />
 
-    <label>Description</label>
+    <label for="categoryDescription">Description</label>
     <textarea
+      id="categoryDescription"
       name="description"
       [(ngModel)]="form.description"
       maxlength="500"
       placeholder="Enter description"
     ></textarea>
 
-    <button type="submit" [disabled]="categoryForm.invalid">
-      {{ editingId === null ? 'Add Category' : 'Update Category' }}
+    <button type="submit" [disabled]="categoryForm.invalid || isSaving">
+      {{ isSaving ? 'Saving...' : editingId === null ? 'Add Category' : 'Update Category' }}
     </button>
 
     <button type="button" (click)="resetForm()">Clear</button>
   </form>
 
   @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
+    <p class="error" role="alert">{{ errorMessage }}</p>
   }
 
   @if (successMessage) {
-    <p class="success">{{ successMessage }}</p>
+    <p class="success" role="status">{{ successMessage }}</p>
   }
 
   <h3>Categories</h3>
@@ -49,14 +51,29 @@
     </thead>
 
     <tbody>
+      @if (isLoading) {
+        <tr><td colspan="4" role="status" aria-live="polite">Loading categories...</td></tr>
+      } @else if (listErrorMessage) {
+        <tr>
+          <td colspan="4">
+            <p class="error" role="alert">{{ listErrorMessage }}</p>
+            <button type="button" (click)="loadCategories()">Try Again</button>
+          </td>
+        </tr>
+      } @else if (categories.length === 0) {
+        <tr><td colspan="4">No categories available.</td></tr>
+      }
+
       @for (category of categories; track category.categoryId) {
         <tr>
           <td>{{ category.categoryId }}</td>
           <td>{{ category.categoryName }}</td>
           <td>{{ category.description }}</td>
           <td>
-            <button type="button" (click)="edit(category)">Edit</button>
-            <button type="button" (click)="delete(category.categoryId)">
+            <button type="button" (click)="edit(category)"
+              [attr.aria-label]="'Edit ' + category.categoryName">Edit</button>
+            <button type="button" (click)="delete(category.categoryId)"
+              [attr.aria-label]="'Delete ' + category.categoryName">
               Delete
             </button>
           </td>

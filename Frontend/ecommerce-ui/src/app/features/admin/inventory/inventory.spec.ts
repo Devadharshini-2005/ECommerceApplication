@@ -260,7 +260,10 @@ describe('InventoryComponent', () => {
   it('should report stock adjustment failures and finish submitting', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockInventoryService.adjustStock.mockReturnValueOnce(
-      throwError(() => ({ error: { message: 'Insufficient stock' } }))
+      throwError(() => ({
+        status: 400,
+        error: { message: 'Insufficient stock' }
+      }))
     );
     component.productId.set(1);
     component.movementType.set('StockOut');
@@ -286,14 +289,23 @@ describe('InventoryComponent', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mockInventoryService.getAllMovements.mockReturnValue(
       throwError(() => ({
+        status: 503,
         error: { message: 'Inventory API failed' }
       }))
     );
 
     component.loadMovements();
 
-    expect(component.errorMessage()).toBe('Inventory API failed');
+    expect(component.inventoryLoadError()).toBe(
+      'The service encountered a problem. Please try again later.'
+    );
     expect(component.loading()).toBe(false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      'The service encountered a problem. Please try again later.'
+    );
+    expect(fixture.nativeElement.textContent)
+      .not.toContain('No inventory movements found.');
     errorSpy.mockRestore();
   });
 

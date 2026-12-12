@@ -23,27 +23,26 @@
 
     <!-- Checkout Success -->
     @if (successMessage) {
-      <div class="success-message">
+      <div class="success-message" role="status" aria-live="polite">
         <span>✓</span>
         {{ successMessage }}
       </div>
     }
 
-    <!-- Error -->
-    @if (errorMessage) {
-      <div class="error-message">
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="orders-message" role="status" aria-live="polite">
+        Loading your orders...
+      </div>
+    }
+
+    @else if (errorMessage) {
+      <div class="error-message" role="alert">
         {{ errorMessage }}
 
         <button type="button" (click)="loadOrders()">
           Try Again
         </button>
-      </div>
-    }
-
-    <!-- Loading -->
-    @if (isLoading) {
-      <div class="orders-message">
-        Loading your orders...
       </div>
     }
 

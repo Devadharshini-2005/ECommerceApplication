@@ -34,12 +34,15 @@ describe('AdminLayout', () => {
     expect(text).toContain('Products');
     expect(text).toContain('Categories');
     expect(text).toContain('Inventory');
+    expect(text).toContain('Orders');
     expect(fixture.nativeElement.querySelector('router-outlet')).toBeTruthy();
     const links = fixture.nativeElement.querySelectorAll(
       'a'
     ) as NodeListOf<HTMLAnchorElement>;
     expect(Array.from(links, link => link.getAttribute('href')))
       .toContain('/admin/inventory');
+    expect(Array.from(links, link => link.getAttribute('href')))
+      .toContain('/admin/orders');
 
     component.logout();
     expect(auth.logout).toHaveBeenCalledOnce();

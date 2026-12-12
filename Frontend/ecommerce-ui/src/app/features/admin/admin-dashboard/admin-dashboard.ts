@@ -10,6 +10,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { DashboardService } from '../../../core/services/dashboard.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 import { DashboardSummary } from '../../../models/dashboard-summary.model';
 
 @Component({
@@ -69,10 +70,10 @@ export class AdminDashboard implements OnInit {
       error: (error) => {
         console.error('Dashboard loading failed:', error);
 
-        this.errorMessage.set(
-          error.error?.message ??
+        this.errorMessage.set(getHttpErrorMessage(
+          error,
           'Unable to load dashboard statistics. Please try again.'
-        );
+        ));
 
         this.loading.set(false);
       }

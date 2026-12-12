@@ -143,7 +143,10 @@ describe('CustomerCheckout', () => {
   it('prevents duplicate submissions and shows checkout API errors', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     orderService.checkout.mockReturnValue(
-      throwError(() => ({ error: { message: 'Payment failed' } }))
+      throwError(() => ({
+        status: 400,
+        error: { message: 'Payment failed' }
+      }))
     );
 
     component.checkoutForm.patchValue({

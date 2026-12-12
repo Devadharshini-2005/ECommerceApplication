@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 @Component({
   selector: 'app-register',
@@ -59,8 +60,10 @@ export class Register {
       },
       error: error => {
         this.isLoading = false;
-        this.errorMessage =
-          error.error?.message || 'Registration failed. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Registration failed. Please try again.'
+        );
       }
     });
   }

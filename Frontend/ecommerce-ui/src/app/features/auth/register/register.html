@@ -17,6 +17,9 @@
           name="fullName"
           [(ngModel)]="fullName"
           placeholder="Enter your full name"
+          #fullNameField="ngModel"
+          [attr.aria-invalid]="fullNameField.invalid && fullNameField.touched"
+          aria-describedby="registerError"
           maxlength="100"
           required
         />
@@ -30,6 +33,9 @@
           name="email"
           [(ngModel)]="email"
           placeholder="Enter your email"
+          #emailField="ngModel"
+          [attr.aria-invalid]="emailField.invalid && emailField.touched"
+          aria-describedby="registerError"
           maxlength="150"
           required
           email
@@ -44,6 +50,9 @@
           name="password"
           [(ngModel)]="password"
           placeholder="Minimum 8 characters"
+          #passwordField="ngModel"
+          [attr.aria-invalid]="passwordField.invalid && passwordField.touched"
+          aria-describedby="registerError"
           minlength="8"
           required
         />
@@ -57,16 +66,20 @@
           name="confirmPassword"
           [(ngModel)]="confirmPassword"
           placeholder="Confirm your password"
+          #confirmPasswordField="ngModel"
+          [attr.aria-invalid]="confirmPasswordField.invalid && confirmPasswordField.touched"
+          aria-describedby="registerError"
           required
         />
       </div>
 
       @if (errorMessage) {
-        <p class="error-message">{{ errorMessage }}</p>
+        <p id="registerError" class="error-message" role="alert">{{ errorMessage }}</p>
       }
 
       <button
         type="submit"
+        [attr.aria-busy]="isLoading"
         [disabled]="isLoading || registerForm.invalid">
 
         {{ isLoading ? 'Creating Account...' : 'Register' }}

@@ -62,6 +62,34 @@ describe('AuthService', () => {
     expect(service.isLoggedIn()).toBe(true);
   });
 
+  it('clears expired and malformed token sessions', () => {
+    localStorage.setItem('ecommerce_token', 'expired-token');
+    localStorage.setItem('ecommerce_user', JSON.stringify({
+      userId: 1,
+      fullName: 'Test Customer',
+      email: 'customer@example.com',
+      role: 'Customer'
+    }));
+    localStorage.setItem('ecommerce_token_expires_at', '2000-01-01T00:00:00Z');
+
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.getToken()).toBeNull();
+    expect(localStorage.getItem('ecommerce_user')).toBeNull();
+
+    localStorage.setItem('ecommerce_token', 'token-with-invalid-expiry');
+    localStorage.setItem('ecommerce_token_expires_at', 'not-a-date');
+    expect(service.isLoggedIn()).toBe(false);
+    expect(service.getToken()).toBeNull();
+  });
+
+  it('clears a malformed stored user instead of throwing while reading the session', () => {
+    localStorage.setItem('ecommerce_token', 'test-jwt-token');
+    localStorage.setItem('ecommerce_user', '{invalid-json');
+
+    expect(service.getUser()).toBeNull();
+    expect(service.getToken()).toBeNull();
+  });
+
   it('should store token and user details after login', () => {
     const loginData = {
       email: 'customer@example.com',
@@ -91,6 +119,8 @@ describe('AuthService', () => {
     expect(service.getToken()).toBe('test-jwt-token');
     expect(service.getUser()?.fullName).toBe('Test Customer');
     expect(service.getRole()).toBe('Customer');
+    expect(localStorage.getItem('ecommerce_token_expires_at'))
+      .toBe(mockResponse.expiresAt);
   });
 
   it('should register with the auth endpoint and store the returned session', () => {
@@ -108,7 +138,7 @@ describe('AuthService', () => {
     expect(request.request.body).toEqual(registration);
     request.flush({
       token: 'registration-token',
-      expiresAt: '2026-12-08T17:00:00Z',
+      expiresAt: '2027-12-08T17:00:00Z',
       userId: 2,
       fullName: 'New Customer',
       email: 'new@example.com',
@@ -117,6 +147,8 @@ describe('AuthService', () => {
 
     expect(service.getToken()).toBe('registration-token');
     expect(service.getUser()?.email).toBe('new@example.com');
+    expect(localStorage.getItem('ecommerce_token_expires_at'))
+      .toBe('2027-12-08T17:00:00Z');
   });
 
   it('should propagate login HTTP errors without persisting a session', () => {
@@ -134,6 +166,7 @@ describe('AuthService', () => {
     expect(status).toBe(401);
     expect(service.getToken()).toBeNull();
     expect(service.getUser()).toBeNull();
+    expect(localStorage.getItem('ecommerce_token_expires_at')).toBeNull();
   });
 
   it('should clear session during logout', () => {

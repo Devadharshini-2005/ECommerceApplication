@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../../core/services/category.service';
 import { Category, CategoryRequest } from '../../../models/category.model';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 @Component({
   selector: 'app-categories',
@@ -18,6 +19,9 @@ export class Categories implements OnInit {
   categories: Category[] = [];
   form: CategoryRequest = { categoryName: '', description: '' };
   editingId: number | null = null;
+  isLoading = true;
+  isSaving = false;
+  listErrorMessage = '';
   errorMessage = '';
   successMessage = '';
 
@@ -26,9 +30,21 @@ export class Categories implements OnInit {
   }
 
   loadCategories(): void {
+    this.isLoading = true;
+    this.listErrorMessage = '';
+
     this.service.getAll().subscribe({
-      next: data => this.categories = data,
-      error: () => this.errorMessage = 'Unable to load categories.'
+      next: data => {
+        this.categories = data;
+        this.isLoading = false;
+      },
+      error: error => {
+        this.listErrorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load categories.'
+        );
+        this.isLoading = false;
+      }
     });
   }
 
@@ -40,15 +56,20 @@ export class Categories implements OnInit {
       ? this.service.create(this.form)
       : this.service.update(this.editingId, this.form);
 
+    this.isSaving = true;
     request.subscribe({
       next: () => {
+        this.isSaving = false;
         this.successMessage = 'Category saved successfully.';
         this.resetForm();
         this.loadCategories();
       },
       error: err => {
-        this.errorMessage =
-          err.error?.message ?? 'Unable to save category.';
+        this.isSaving = false;
+        this.errorMessage = getHttpErrorMessage(
+          err,
+          'Unable to save category.'
+        );
       }
     });
   }
@@ -69,9 +90,11 @@ export class Categories implements OnInit {
         this.successMessage = 'Category deleted.';
         this.loadCategories();
       },
-      error: err => {
-        this.errorMessage =
-          err.error?.message ?? 'Unable to delete category.';
+      error: error => {
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to delete category.'
+        );
       }
     });
   }

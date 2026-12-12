@@ -23,14 +23,14 @@
 
     <!-- Loading -->
     @if (isLoading) {
-      <div class="message">
+      <div class="message" role="status" aria-live="polite">
         <p>Loading your cart...</p>
       </div>
     }
 
     <!-- Error -->
     @else if (errorMessage && !cart) {
-      <div class="message error">
+      <div class="message error" role="alert">
         <p>{{ errorMessage }}</p>
 
         <button class="primary-button" (click)="loadCart()">
@@ -57,14 +57,14 @@
 
       <!-- Success Message -->
       @if (successMessage) {
-        <div class="success-message">
+        <div class="success-message" role="status" aria-live="polite">
           {{ successMessage }}
         </div>
       }
 
       <!-- Error Message -->
       @if (errorMessage) {
-        <div class="error-message">
+        <div class="error-message" role="alert">
           {{ errorMessage }}
         </div>
       }
@@ -100,15 +100,17 @@
                 <div class="quantity-control">
                   <button
                     type="button"
+                    [attr.aria-label]="'Decrease quantity of ' + item.productName"
                     [disabled]="item.quantity <= 1 || updatingItemId === item.cartItemId"
                     (click)="updateQuantity(item.cartItemId, item.quantity - 1)">
                     −
                   </button>
 
-                  <span>{{ item.quantity }}</span>
+                  <span aria-live="polite">{{ item.quantity }}</span>
 
                   <button
                     type="button"
+                    [attr.aria-label]="'Increase quantity of ' + item.productName"
                     [disabled]="updatingItemId === item.cartItemId"
                     (click)="updateQuantity(item.cartItemId, item.quantity + 1)">
                     +

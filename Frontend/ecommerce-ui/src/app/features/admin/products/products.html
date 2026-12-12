@@ -3,8 +3,9 @@
   <h2>Product Management</h2>
 
   <form #productForm="ngForm" (ngSubmit)="save()">
-    <label>Product Name</label>
+    <label for="productName">Product Name</label>
     <input
+      id="productName"
       name="productName"
       [(ngModel)]="form.productName"
       required
@@ -12,15 +13,17 @@
       maxlength="150"
     />
 
-    <label>Description</label>
+    <label for="productDescription">Description</label>
     <textarea
+      id="productDescription"
       name="description"
       [(ngModel)]="form.description"
       maxlength="500"
     ></textarea>
 
-    <label>Price</label>
+    <label for="productPrice">Price</label>
     <input
+      id="productPrice"
       type="number"
       name="price"
       [(ngModel)]="form.price"
@@ -28,8 +31,9 @@
       required
     />
 
-    <label>Stock Quantity</label>
+    <label for="productStock">Stock Quantity</label>
     <input
+      id="productStock"
       type="number"
       name="stockQuantity"
       [(ngModel)]="form.stockQuantity"
@@ -37,8 +41,9 @@
       required
     />
 
-    <label>Category</label>
-    <select name="categoryId" [(ngModel)]="form.categoryId" required>
+    <label for="productCategory">Category</label>
+    <select id="productCategory" name="categoryId" [(ngModel)]="form.categoryId" required
+      [disabled]="isCategoriesLoading || categories.length === 0">
       <option [ngValue]="0" disabled>Select category</option>
       @for (category of categories; track category.categoryId) {
         <option [ngValue]="category.categoryId">
@@ -46,6 +51,15 @@
         </option>
       }
     </select>
+
+    @if (isCategoriesLoading) {
+      <p role="status" aria-live="polite">Loading categories...</p>
+    } @else if (categoriesErrorMessage) {
+      <p class="error" role="alert">{{ categoriesErrorMessage }}</p>
+      <button type="button" (click)="loadCategories()">Try Again</button>
+    } @else if (categories.length === 0) {
+      <p role="status">No categories are available. Create a category first.</p>
+    }
 
     <label>
       <input
@@ -57,19 +71,19 @@
     </label>
 
     <button type="submit"
-      [disabled]="productForm.invalid || form.categoryId <= 0">
-      {{ editingId === null ? 'Add Product' : 'Update Product' }}
+      [disabled]="productForm.invalid || form.categoryId <= 0 || isSaving">
+      {{ isSaving ? 'Saving...' : editingId === null ? 'Add Product' : 'Update Product' }}
     </button>
 
     <button type="button" (click)="resetForm()">Clear</button>
   </form>
 
   @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
+    <p class="error" role="alert">{{ errorMessage }}</p>
   }
 
   @if (successMessage) {
-    <p class="success">{{ successMessage }}</p>
+    <p class="success" role="status">{{ successMessage }}</p>
   }
 
   <h3>Products</h3>
@@ -88,6 +102,19 @@
     </thead>
 
     <tbody>
+      @if (isProductsLoading) {
+        <tr><td colspan="7" role="status" aria-live="polite">Loading products...</td></tr>
+      } @else if (productsErrorMessage) {
+        <tr>
+          <td colspan="7">
+            <p class="error" role="alert">{{ productsErrorMessage }}</p>
+            <button type="button" (click)="loadProducts()">Try Again</button>
+          </td>
+        </tr>
+      } @else if (products.length === 0) {
+        <tr><td colspan="7">No products available.</td></tr>
+      }
+
       @for (product of products; track product.productId) {
         <tr>
           <td>{{ product.productId }}</td>
@@ -97,8 +124,10 @@
           <td>{{ product.categoryName }}</td>
           <td>{{ product.isActive ? 'Active' : 'Inactive' }}</td>
           <td>
-            <button type="button" (click)="edit(product)">Edit</button>
-            <button type="button" (click)="delete(product.productId)">
+            <button type="button" (click)="edit(product)"
+              [attr.aria-label]="'Edit ' + product.productName">Edit</button>
+            <button type="button" (click)="delete(product.productId)"
+              [attr.aria-label]="'Delete ' + product.productName">
               Delete
             </button>
           </td>

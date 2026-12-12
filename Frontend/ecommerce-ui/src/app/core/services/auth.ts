@@ -12,6 +12,18 @@ import {
   AuthUser
 } from '../../models/auth.model';
 
+function isAuthUser(value: unknown): value is AuthUser {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const user = value as Record<string, unknown>;
+  return typeof user['userId'] === 'number' &&
+    typeof user['fullName'] === 'string' &&
+    typeof user['email'] === 'string' &&
+    typeof user['role'] === 'string';
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -20,6 +32,9 @@ export class AuthService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl = `${environment.apiBaseUrl}/Auth`;
+  private readonly tokenKey = 'ecommerce_token';
+  private readonly userKey = 'ecommerce_user';
+  private readonly expiresAtKey = 'ecommerce_token_expires_at';
 
   // Register new user
   register(data: RegisterRequest): Observable<AuthResponse> {
@@ -46,10 +61,8 @@ export class AuthService {
   // Store token and user information
   private saveSession(response: AuthResponse): void {
 
-    localStorage.setItem(
-      'ecommerce_token',
-      response.token
-    );
+    localStorage.setItem(this.tokenKey, response.token);
+    localStorage.setItem(this.expiresAtKey, response.expiresAt);
 
     const user: AuthUser = {
       userId: response.userId,
@@ -58,24 +71,40 @@ export class AuthService {
       role: response.role
     };
 
-    localStorage.setItem(
-      'ecommerce_user',
-      JSON.stringify(user)
-    );
+    localStorage.setItem(this.userKey, JSON.stringify(user));
   }
 
   // Get JWT token
   getToken(): string | null {
 
-    return localStorage.getItem('ecommerce_token');
+    return localStorage.getItem(this.tokenKey);
   }
 
   // Get logged-in user
   getUser(): AuthUser | null {
 
-    const user = localStorage.getItem('ecommerce_user');
+    const user = localStorage.getItem(this.userKey);
 
-    return user ? JSON.parse(user) as AuthUser : null;
+    if (!user) {
+      return null;
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(user);
+      if (isAuthUser(parsed)) {
+        return parsed;
+      }
+
+      this.logout();
+      return null;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error;
+      }
+
+      this.logout();
+      return null;
+    }
   }
 
   // Get user role
@@ -87,14 +116,28 @@ export class AuthService {
   // Check login status
   isLoggedIn(): boolean {
 
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+
+    const expiresAt = localStorage.getItem(this.expiresAtKey);
+    if (expiresAt) {
+      const expiryTime = Date.parse(expiresAt);
+      if (!Number.isFinite(expiryTime) || expiryTime <= Date.now()) {
+        this.logout();
+        return false;
+      }
+    }
+
+    return true;
   }
 
   // Logout user
   logout(): void {
 
-    localStorage.removeItem('ecommerce_token');
-
-    localStorage.removeItem('ecommerce_user');
+    localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.userKey);
+    localStorage.removeItem(this.expiresAtKey);
   }
 }

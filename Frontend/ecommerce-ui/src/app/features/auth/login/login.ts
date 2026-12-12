@@ -1,8 +1,9 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 
 @Component({
   selector: 'app-login',
@@ -11,7 +12,7 @@ import { AuthService } from '../../../core/services/auth';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -20,6 +21,12 @@ export class Login {
 
   errorMessage = '';
   isLoading = false;
+
+  ngOnInit(): void {
+    if (this.router.parseUrl(this.router.url).queryParams['sessionExpired'] === 'true') {
+      this.errorMessage = 'Your session expired. Please sign in again.';
+    }
+  }
 
   onLogin(): void {
     this.errorMessage = '';
@@ -46,8 +53,10 @@ export class Login {
       },
       error: error => {
         this.isLoading = false;
-        this.errorMessage =
-          error.error?.message || 'Login failed. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Login failed. Please try again.'
+        );
       }
     });
   }

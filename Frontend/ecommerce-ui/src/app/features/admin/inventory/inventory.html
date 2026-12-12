@@ -42,6 +42,10 @@
         <div class="form-group">
           <label for="product">Select Product</label>
 
+          @if (productsLoading()) {
+            <small role="status" aria-live="polite">Loading products...</small>
+          }
+
           <select
             id="product"
             required
@@ -121,13 +125,13 @@
     </form>
 
     @if (successMessage()) {
-      <div class="success-message">
+      <div class="success-message" role="status">
         {{ successMessage() }}
       </div>
     }
 
     @if (errorMessage()) {
-      <div class="error-message">
+      <div class="error-message" role="alert">
         {{ errorMessage() }}
       </div>
     }
@@ -153,7 +157,13 @@
     </div>
 
     @if (loading()) {
-      <p class="status-message">Loading inventory history...</p>
+      <p class="status-message" role="status" aria-live="polite">Loading inventory history...</p>
+    }
+    @else if (inventoryLoadError()) {
+      <div class="status-message error-message" role="alert">
+        {{ inventoryLoadError() }}
+        <button type="button" (click)="loadMovements()">Try Again</button>
+      </div>
     }
     @else if (movements().length === 0) {
       <p class="status-message">No inventory movements found.</p>

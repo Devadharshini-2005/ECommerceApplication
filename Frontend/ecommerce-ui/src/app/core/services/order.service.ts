@@ -4,7 +4,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { CheckoutRequest, Order } from '../../models/order.model';
+import {
+  AdminOrder,
+  CheckoutRequest,
+  Order,
+  OrderStatus
+} from '../../models/order.model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +19,7 @@ export class OrderService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl = `${environment.apiBaseUrl}/orders`;
+  private readonly adminApiUrl = `${environment.apiBaseUrl}/admin/orders`;
 
   // Place a new order.
   checkout(request: CheckoutRequest): Observable<Order> {
@@ -40,6 +46,26 @@ export class OrderService {
     return this.http.put<{ message: string }>(
       `${this.apiUrl}/${orderId}/cancel`,
       {}
+    );
+  }
+
+  getAllForAdmin(): Observable<AdminOrder[]> {
+    return this.http.get<AdminOrder[]>(this.adminApiUrl);
+  }
+
+  getForAdmin(orderId: number): Observable<AdminOrder> {
+    return this.http.get<AdminOrder>(
+      `${this.adminApiUrl}/${orderId}`
+    );
+  }
+
+  updateStatusForAdmin(
+    orderId: number,
+    status: OrderStatus
+  ): Observable<AdminOrder> {
+    return this.http.put<AdminOrder>(
+      `${this.adminApiUrl}/${orderId}/status`,
+      { status }
     );
   }
 }

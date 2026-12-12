@@ -3,6 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CategoryService } from '../../../core/services/category.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 import { Category } from '../../../models/category.model';
 
 @Component({
@@ -35,7 +36,10 @@ export class CustomerCategories implements OnInit {
       },
       error: (error) => {
         console.error('Error loading categories:', error);
-        this.errorMessage = 'Unable to load categories. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load categories. Please try again.'
+        );
         this.isLoading = false;
       }
     });

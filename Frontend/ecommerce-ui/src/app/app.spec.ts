@@ -86,6 +86,21 @@ describe('App', () => {
     expect(component.isHomePage).toBe(false);
   });
 
+  it('does not request the public catalog on non-home routes', () => {
+    Object.defineProperty(router, 'url', {
+      configurable: true,
+      get: () => '/admin/dashboard'
+    });
+    productService.getAll.mockClear();
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    expect(productService.getAll).not.toHaveBeenCalled();
+    expect(component.isHomePage).toBe(false);
+  });
+
   it('routes non-admin users to the customer dashboard', () => {
     auth.getUser.mockReturnValue({
       userId: 2,

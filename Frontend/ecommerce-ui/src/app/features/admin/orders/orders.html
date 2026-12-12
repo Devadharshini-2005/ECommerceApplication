@@ -1,0 +1,149 @@
+<div class="orders-page">
+  <section class="orders-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Order Management</h1>
+      <p>Review customer orders and manage their fulfillment status.</p>
+    </div>
+  </section>
+
+  <section class="orders-section">
+    <div class="section-heading">
+      <div>
+        <h2>Customer Orders</h2>
+        <p>Order status changes follow the fulfillment flow.</p>
+      </div>
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadOrders()"
+        [disabled]="loading()">
+        Refresh
+      </button>
+    </div>
+
+    @if (successMessage()) {
+      <p class="success-message" role="status">{{ successMessage() }}</p>
+    }
+
+    @if (errorMessage()) {
+      <div class="error-message" role="alert">
+        {{ errorMessage() }}
+        <button type="button" (click)="loadOrders()">Try Again</button>
+      </div>
+    }
+
+    @if (loading()) {
+      <p class="status-message" role="status" aria-live="polite">
+        Loading customer orders...
+      </p>
+    } @else if (!errorMessage() && orders().length === 0) {
+      <p class="status-message">No customer orders found.</p>
+    } @else if (orders().length > 0) {
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Order Date</th>
+              <th>Total</th>
+              <th>Order Status</th>
+              <th>Payment Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.orderId) {
+              <tr>
+                <td>#{{ order.orderId }}</td>
+                <td>
+                  <strong>{{ order.customerName }}</strong>
+                  <small class="customer-email">{{ order.customerEmail }}</small>
+                </td>
+                <td>{{ order.orderDate | date:'medium' }}</td>
+                <td>{{ order.totalAmount | currency:'INR':'symbol':'1.2-2' }}</td>
+                <td><span class="status-badge">{{ order.status }}</span></td>
+                <td>{{ order.paymentStatus }}</td>
+                <td class="actions-cell">
+                  <button
+                    type="button"
+                    class="details-button"
+                    (click)="toggleDetails(order.orderId)"
+                    [disabled]="detailsLoadingId() === order.orderId">
+                    {{ detailsLoadingId() === order.orderId
+                      ? 'Loading...'
+                      : selectedOrder()?.orderId === order.orderId
+                        ? 'Hide details'
+                        : 'View details' }}
+                  </button>
+                  @if (availableStatuses(order.status).length > 0) {
+                    <div class="status-editor">
+                      <select
+                        #statusSelect
+                        [value]="selectedStatuses()[order.orderId] ?? availableStatuses(order.status)[0]"
+                        [disabled]="updatingOrderId() === order.orderId"
+                        [attr.aria-label]="'Next status for order ' + order.orderId"
+                        (change)="onStatusSelectionChange(order.orderId, statusSelect.value)">
+                        @for (status of availableStatuses(order.status); track status) {
+                          <option [value]="status">{{ status }}</option>
+                        }
+                      </select>
+                      <button
+                        type="button"
+                        class="update-button"
+                        [disabled]="updatingOrderId() === order.orderId"
+                        (click)="updateStatus(order, statusSelect.value)">
+                        {{ updatingOrderId() === order.orderId ? 'Updating...' : 'Update' }}
+                      </button>
+                    </div>
+                  }
+                </td>
+              </tr>
+
+              @if (selectedOrder()?.orderId === order.orderId) {
+                <tr class="details-row">
+                  <td colspan="7">
+                    @if (selectedOrder(); as details) {
+                      <div class="order-details">
+                        <section>
+                          <h3>Delivery Details</h3>
+                          <p>
+                            {{ details.shippingFullName }}<br>
+                            {{ details.addressLine1 }}
+                            @if (details.addressLine2) {
+                              , {{ details.addressLine2 }}
+                            }
+                            <br>
+                            {{ details.city }}, {{ details.state }} {{ details.postalCode }}<br>
+                            {{ details.country }} · {{ details.phoneNumber }}
+                          </p>
+                        </section>
+                        <section>
+                          <h3>Payment</h3>
+                          <p>{{ details.paymentMethod }} · {{ details.paymentStatus }}</p>
+                          @if (details.transactionReference) {
+                            <p>Reference: {{ details.transactionReference }}</p>
+                          }
+                        </section>
+                        <section class="items-section">
+                          <h3>Items</h3>
+                          @for (item of details.items; track item.orderItemId) {
+                            <p>
+                              {{ item.productName }} × {{ item.quantity }}
+                              — {{ item.subtotal | currency:'INR':'symbol':'1.2-2' }}
+                            </p>
+                          }
+                        </section>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

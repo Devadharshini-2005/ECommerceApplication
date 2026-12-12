@@ -1,9 +1,11 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { OrderService } from '../../../core/services/order.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 import { Order } from '../../../models/order.model';
 
 @Component({
@@ -16,6 +18,7 @@ import { Order } from '../../../models/order.model';
 export class CustomerOrders implements OnInit {
   private readonly orderService = inject(OrderService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   orders: Order[] = [];
   isLoading = true;
@@ -24,7 +27,9 @@ export class CustomerOrders implements OnInit {
   cancellingOrderId: number | null = null;
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe(params => {
+    this.route.queryParamMap.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(params => {
       const placedOrderId = params.get('placed');
 
       if (placedOrderId) {
@@ -47,8 +52,10 @@ export class CustomerOrders implements OnInit {
       },
       error: error => {
         console.error('Error loading orders:', error);
-        this.errorMessage =
-          'Unable to load your orders. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load your orders. Please try again.'
+        );
         this.isLoading = false;
       }
     });
@@ -76,9 +83,10 @@ export class CustomerOrders implements OnInit {
       error: error => {
         console.error('Error cancelling order:', error);
 
-        this.errorMessage =
-          error.error?.message ||
-          'Unable to cancel this order. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to cancel this order. Please try again.'
+        );
 
         this.cancellingOrderId = null;
       }

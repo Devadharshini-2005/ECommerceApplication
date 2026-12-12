@@ -46,6 +46,22 @@ describe('Categories', () => {
     ).toBe(true);
   });
 
+  it('renders empty and retryable category list states', () => {
+    service.getAll.mockReturnValueOnce(of([]));
+    component.loadCategories();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No categories available.');
+
+    service.getAll.mockReturnValueOnce(
+      throwError(() => new Error('offline'))
+    );
+    component.loadCategories();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent)
+      .toContain('Unable to load categories.');
+    expect(fixture.nativeElement.textContent).toContain('Try Again');
+  });
+
   it('creates a category, resets the form, and reloads the list', () => {
     component.form = { categoryName: 'Games', description: 'Board games' };
     const request = component.form;
@@ -70,9 +86,10 @@ describe('Categories', () => {
   it('reports load, save, and delete errors and respects delete confirmation', () => {
     service.getAll.mockReturnValueOnce(throwError(() => new Error('offline')));
     component.loadCategories();
-    expect(component.errorMessage).toBe('Unable to load categories.');
+    expect(component.listErrorMessage).toBe('Unable to load categories.');
 
     service.create.mockReturnValueOnce(throwError(() => ({
+      status: 400,
       error: { message: 'Invalid category' }
     })));
     component.save();

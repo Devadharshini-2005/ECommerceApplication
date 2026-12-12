@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { CartService } from '../../../core/services/cart.service';
+import { getHttpErrorMessage } from '../../../core/utils/http-error-message';
 import { Cart } from '../../../models/cart.model';
 
 @Component({
@@ -41,7 +42,10 @@ export class CustomerCart implements OnInit {
       },
       error: (error) => {
         console.error('Error loading cart:', error);
-        this.errorMessage = 'Unable to load your cart. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to load your cart. Please try again.'
+        );
         this.isLoading = false;
       }
     });
@@ -64,8 +68,10 @@ export class CustomerCart implements OnInit {
       },
       error: (error) => {
         console.error('Error updating cart item:', error);
-        this.errorMessage =
-          error.error?.message || 'Unable to update quantity. Check product stock.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to update quantity. Check product stock.'
+        );
         this.updatingItemId = null;
       }
     });
@@ -84,7 +90,10 @@ export class CustomerCart implements OnInit {
       },
       error: (error) => {
         console.error('Error removing cart item:', error);
-        this.errorMessage = 'Unable to remove the product. Please try again.';
+        this.errorMessage = getHttpErrorMessage(
+          error,
+          'Unable to remove the product. Please try again.'
+        );
         this.removingItemId = null;
       }
     });

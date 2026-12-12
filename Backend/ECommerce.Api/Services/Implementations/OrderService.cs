@@ -10,7 +10,8 @@ namespace ECommerce.Api.Services.Implementations;
 
 public class OrderService(
     ECommerceDbContext context,
-    IOrderRepository orderRepository) : IOrderService
+    IOrderRepository orderRepository,
+    ILogger<OrderService> logger) : IOrderService
 {
     private static OrderResponseDto Map(Order order)
     {
@@ -55,35 +56,51 @@ public class OrderService(
         int userId,
         CheckoutRequestDto request)
     {
+        logger.LogInformation(
+            "Checkout started for User {UserId}",
+            userId);
+
         await using var transaction =
             await context.Database.BeginTransactionAsync();
 
         try
         {
-            // Retrieve the user's cart with its products.
             var cart = await orderRepository.GetCartByUserIdAsync(userId);
 
             if (cart is null || !cart.CartItems.Any())
             {
+                logger.LogWarning(
+                    "Checkout rejected because cart is empty for User {UserId}",
+                    userId);
+
                 throw new InvalidOperationException(
                     "Your cart is empty.");
             }
 
             decimal subtotal = 0;
 
-            // Validate products and calculate subtotal using database prices.
             foreach (var item in cart.CartItems)
             {
                 var product = item.Product;
 
                 if (product is null || !product.IsActive)
                 {
+                    logger.LogWarning(
+                        "Checkout rejected due to unavailable product for User {UserId}",
+                        userId);
+
                     throw new InvalidOperationException(
                         "A product in your cart is unavailable.");
                 }
 
                 if (item.Quantity > product.StockQuantity)
                 {
+                    logger.LogWarning(
+                        "Checkout rejected due to insufficient stock. ProductId: {ProductId}, Requested: {RequestedQuantity}, Available: {AvailableStock}",
+                        product.ProductId,
+                        item.Quantity,
+                        product.StockQuantity);
+
                     throw new InvalidOperationException(
                         $"Insufficient stock for {product.ProductName}.");
                 }
@@ -93,7 +110,6 @@ public class OrderService(
 
             const decimal shippingFee = 50m;
 
-            // Create the order.
             var order = new Order
             {
                 UserId = userId,
@@ -114,7 +130,6 @@ public class OrderService(
                 Status = "Confirmed"
             };
 
-            // Create order items, deduct stock and record inventory movements.
             foreach (var item in cart.CartItems)
             {
                 var product = item.Product!;
@@ -127,10 +142,8 @@ public class OrderService(
                     Quantity = item.Quantity
                 });
 
-                // Deduct purchased quantity.
                 product.StockQuantity -= item.Quantity;
 
-                // Record stock deduction.
                 context.Inventories.Add(new Inventory
                 {
                     ProductId = product.ProductId,
@@ -142,7 +155,6 @@ public class OrderService(
                 });
             }
 
-            // Create payment.
             var isCashOnDelivery =
                 request.PaymentMethod == "CashOnDelivery";
 
@@ -166,23 +178,32 @@ public class OrderService(
                     : DateTime.UtcNow
             };
 
-            // Add order.
             await orderRepository.AddOrderAsync(order);
 
-            // Clear cart after successful order creation.
             cart.CartItems.Clear();
             cart.UpdatedAt = DateTime.UtcNow;
 
-            // Save order, payment, stock and inventory changes together.
             await orderRepository.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
+            logger.LogInformation(
+                "Checkout completed successfully. OrderId: {OrderId}, UserId: {UserId}, TotalAmount: {TotalAmount}",
+                order.OrderId,
+                userId,
+                order.TotalAmount);
+
             return Map(order);
         }
-        catch
+        catch (Exception exception)
         {
             await transaction.RollbackAsync();
+
+            logger.LogError(
+                exception,
+                "Checkout failed for User {UserId}",
+                userId);
+
             throw;
         }
     }
@@ -196,6 +217,11 @@ public class OrderService(
 
         if (order is null || order.UserId != userId)
         {
+            logger.LogWarning(
+                "Order lookup failed or access denied. OrderId: {OrderId}, UserId: {UserId}",
+                orderId,
+                userId);
+
             return null;
         }
 
@@ -209,6 +235,11 @@ public class OrderService(
         var orders =
             await orderRepository.GetOrdersByUserIdAsync(userId);
 
+        logger.LogInformation(
+            "Retrieved {OrderCount} orders for User {UserId}",
+            orders.Count,
+            userId);
+
         return orders.Select(Map).ToList();
     }
 
@@ -217,12 +248,16 @@ public class OrderService(
         int userId,
         int orderId)
     {
+        logger.LogInformation(
+            "Order cancellation requested. OrderId: {OrderId}, UserId: {UserId}",
+            orderId,
+            userId);
+
         await using var transaction =
             await context.Database.BeginTransactionAsync();
 
         try
         {
-            // Retrieve order with its items and payment.
             var order = await context.Orders
                 .Include(o => o.OrderItems)
                 .Include(o => o.Payment)
@@ -232,17 +267,25 @@ public class OrderService(
 
             if (order is null)
             {
+                logger.LogWarning(
+                    "Order cancellation failed because order was not found. OrderId: {OrderId}, UserId: {UserId}",
+                    orderId,
+                    userId);
+
                 return false;
             }
 
-            // Only pending or confirmed orders can be cancelled.
             if (order.Status is not ("Pending" or "Confirmed"))
             {
+                logger.LogWarning(
+                    "Order cancellation rejected. OrderId: {OrderId}, CurrentStatus: {Status}",
+                    orderId,
+                    order.Status);
+
                 throw new InvalidOperationException(
                     "This order cannot be cancelled.");
             }
 
-            // Restore product stock and record inventory movements.
             foreach (var item in order.OrderItems)
             {
                 var product = await context.Products
@@ -251,10 +294,8 @@ public class OrderService(
 
                 if (product is not null)
                 {
-                    // Restore purchased quantity.
                     product.StockQuantity += item.Quantity;
 
-                    // Record stock restoration.
                     context.Inventories.Add(new Inventory
                     {
                         ProductId = product.ProductId,
@@ -267,26 +308,35 @@ public class OrderService(
                 }
             }
 
-            // Update order status.
             order.Status = "Cancelled";
 
-            // Update payment status when payment was successful.
             if (order.Payment is not null &&
                 order.Payment.PaymentStatus == "Successful")
             {
                 order.Payment.PaymentStatus = "Refunded";
             }
 
-            // Save stock, inventory and order changes together.
             await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
 
+            logger.LogInformation(
+                "Order cancelled successfully. OrderId: {OrderId}, UserId: {UserId}",
+                orderId,
+                userId);
+
             return true;
         }
-        catch
+        catch (Exception exception)
         {
             await transaction.RollbackAsync();
+
+            logger.LogError(
+                exception,
+                "Order cancellation failed. OrderId: {OrderId}, UserId: {UserId}",
+                orderId,
+                userId);
+
             throw;
         }
     }

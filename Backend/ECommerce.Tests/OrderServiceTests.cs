@@ -6,6 +6,8 @@ using ECommerce.Api.Repositories.Implementations;
 using ECommerce.Api.Services.Implementations;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Moq;
 using Xunit;
 
 namespace ECommerce.Tests;
@@ -16,6 +18,7 @@ public class OrderServiceTests
     public async Task CheckoutAsync_WithCard_CreatesOrderSnapshotsItemsReducesStockAndClearsCart()
     {
         await using var fixture = await SqliteFixture.CreateAsync();
+
         var product = await fixture.SeedCartAsync(
             userId: 10, stock: 5, quantity: 2, price: 25m);
 
@@ -466,9 +469,15 @@ public class OrderServiceTests
             return product;
         }
 
-        // Updated constructor: IProductRepository is no longer required.
-        public OrderService CreateService() =>
-            new(Context, new OrderRepository(Context));
+        public OrderService CreateService()
+        {
+            var logger = Mock.Of<ILogger<OrderService>>();
+
+            return new OrderService(
+                Context,
+                new OrderRepository(Context),
+                logger);
+        }
 
         public async ValueTask DisposeAsync()
         {

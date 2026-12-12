@@ -17,6 +17,9 @@ public interface IOrderRepository
     // Retrieve all orders belonging to a customer
     Task<List<Order>> GetOrdersByUserIdAsync(int userId);
 
+    // Retrieve all orders with customer, item, and payment details
+    Task<List<Order>> GetAllOrdersAsync();
+
     // Save database changes
     Task SaveChangesAsync();
 }

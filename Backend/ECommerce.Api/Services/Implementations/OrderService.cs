@@ -15,40 +15,53 @@ public class OrderService(
 {
     private static OrderResponseDto Map(Order order)
     {
-        return new OrderResponseDto
+        var response = new OrderResponseDto();
+        PopulateOrderResponse(order, response);
+        return response;
+    }
+
+    private static AdminOrderResponseDto MapForAdmin(Order order)
+    {
+        var response = new AdminOrderResponseDto
         {
-            OrderId = order.OrderId,
-            OrderDate = order.OrderDate,
-            Status = order.Status,
-
-            ShippingFullName = order.ShippingFullName,
-            PhoneNumber = order.PhoneNumber,
-            AddressLine1 = order.AddressLine1,
-            AddressLine2 = order.AddressLine2,
-            City = order.City,
-            State = order.State,
-            PostalCode = order.PostalCode,
-            Country = order.Country,
-
-            Subtotal = order.Subtotal,
-            ShippingFee = order.ShippingFee,
-            TotalAmount = order.TotalAmount,
-
-            Items = order.OrderItems.Select(item =>
-                new OrderItemResponseDto
-                {
-                    OrderItemId = item.OrderItemId,
-                    ProductId = item.ProductId,
-                    ProductName = item.ProductName,
-                    UnitPrice = item.UnitPrice,
-                    Quantity = item.Quantity,
-                    Subtotal = item.UnitPrice * item.Quantity
-                }).ToList(),
-
-            PaymentMethod = order.Payment?.PaymentMethod ?? string.Empty,
-            PaymentStatus = order.Payment?.PaymentStatus ?? string.Empty,
-            TransactionReference = order.Payment?.TransactionReference
+            CustomerName = order.User?.FullName ?? string.Empty,
+            CustomerEmail = order.User?.Email ?? string.Empty
         };
+        PopulateOrderResponse(order, response);
+        return response;
+    }
+
+    private static void PopulateOrderResponse(
+        Order order,
+        OrderResponseDto response)
+    {
+        response.OrderId = order.OrderId;
+        response.OrderDate = order.OrderDate;
+        response.Status = order.Status;
+        response.ShippingFullName = order.ShippingFullName;
+        response.PhoneNumber = order.PhoneNumber;
+        response.AddressLine1 = order.AddressLine1;
+        response.AddressLine2 = order.AddressLine2;
+        response.City = order.City;
+        response.State = order.State;
+        response.PostalCode = order.PostalCode;
+        response.Country = order.Country;
+        response.Subtotal = order.Subtotal;
+        response.ShippingFee = order.ShippingFee;
+        response.TotalAmount = order.TotalAmount;
+        response.Items = order.OrderItems.Select(item =>
+            new OrderItemResponseDto
+            {
+                OrderItemId = item.OrderItemId,
+                ProductId = item.ProductId,
+                ProductName = item.ProductName,
+                UnitPrice = item.UnitPrice,
+                Quantity = item.Quantity,
+                Subtotal = item.UnitPrice * item.Quantity
+            }).ToList();
+        response.PaymentMethod = order.Payment?.PaymentMethod ?? string.Empty;
+        response.PaymentStatus = order.Payment?.PaymentStatus ?? string.Empty;
+        response.TransactionReference = order.Payment?.TransactionReference;
     }
 
     // CHECKOUT
@@ -242,6 +255,63 @@ public class OrderService(
 
         return orders.Select(Map).ToList();
     }
+
+    public async Task<List<AdminOrderResponseDto>> GetAllOrdersForAdminAsync()
+    {
+        var orders = await orderRepository.GetAllOrdersAsync();
+        return orders.Select(MapForAdmin).ToList();
+    }
+
+    public async Task<AdminOrderResponseDto?> GetOrderForAdminAsync(int orderId)
+    {
+        var order = await orderRepository.GetOrderByIdAsync(orderId);
+        return order is null ? null : MapForAdmin(order);
+    }
+
+    public async Task<AdminOrderResponseDto?> UpdateOrderStatusAsync(
+        int orderId,
+        string status)
+    {
+        var order = await orderRepository.GetOrderByIdAsync(orderId);
+        if (order is null)
+        {
+            return null;
+        }
+
+        if (!IsAllowedAdminStatusTransition(order.Status, status))
+        {
+            throw new InvalidOperationException(
+                $"Order status cannot change from {order.Status} to {status}.");
+        }
+
+        if (status == "Cancelled")
+        {
+            var cancelled = await CancelOrderAsync(order.UserId, orderId);
+            if (!cancelled)
+            {
+                return null;
+            }
+        }
+        else
+        {
+            order.Status = status;
+            await orderRepository.SaveChangesAsync();
+        }
+
+        return MapForAdmin(order);
+    }
+
+    private static bool IsAllowedAdminStatusTransition(
+        string currentStatus,
+        string newStatus) =>
+        (currentStatus, newStatus) switch
+        {
+            ("Pending", "Confirmed" or "Cancelled") => true,
+            ("Confirmed", "Processing" or "Cancelled") => true,
+            ("Processing", "Shipped") => true,
+            ("Shipped", "Delivered") => true,
+            _ => false
+        };
 
     // CANCEL ORDER
     public async Task<bool> CancelOrderAsync(

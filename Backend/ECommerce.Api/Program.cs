@@ -114,8 +114,11 @@ var app = builder.Build();
 // Global exception handling middleware
 app.UseExceptionHandler();
 
-using (var scope = app.Services.CreateScope())
+// Seed the database only outside the Testing environment.
+if (!app.Environment.IsEnvironment("Testing"))
 {
+    using var scope = app.Services.CreateScope();
+
     var context = scope.ServiceProvider
         .GetRequiredService<ECommerceDbContext>();
 
@@ -136,3 +139,5 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public partial class Program { }

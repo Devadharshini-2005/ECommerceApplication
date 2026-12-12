@@ -19,6 +19,15 @@ public interface IOrderService
     Task<List<OrderResponseDto>> GetOrderHistoryAsync(
         int userId);
 
+    // Admin order management
+    Task<List<AdminOrderResponseDto>> GetAllOrdersForAdminAsync();
+
+    Task<AdminOrderResponseDto?> GetOrderForAdminAsync(int orderId);
+
+    Task<AdminOrderResponseDto?> UpdateOrderStatusAsync(
+        int orderId,
+        string status);
+
     // Cancel an eligible order
     Task<bool> CancelOrderAsync(
         int userId,

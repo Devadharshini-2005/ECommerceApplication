@@ -50,10 +50,20 @@ public class CartOrderRepositoryTests
     public async Task OrderRepository_GetOrderById_LoadsItemsAndPayment()
     {
         await using var context = CreateContext();
+        var customer = new User
+        {
+            UserId = 10,
+            FullName = "Customer",
+            Email = "customer@example.com",
+            PasswordHash = "hash",
+            Role = "Customer"
+        };
+        context.Users.Add(customer);
         context.Orders.Add(new Order
         {
             OrderId = 1,
             UserId = 10,
+            User = customer,
             Status = "Confirmed",
             Subtotal = 10m,
             ShippingFee = 50m,
@@ -84,6 +94,56 @@ public class CartOrderRepositoryTests
 
         Assert.Equal(new[] { 2, 1 }, result.Select(order => order.OrderId));
         Assert.All(result, order => Assert.Equal(10, order.UserId));
+    }
+
+    [Fact]
+    public async Task OrderRepository_GetAllOrders_LoadsCustomerItemsAndPaymentNewestFirst()
+    {
+        await using var context = CreateContext();
+        var customer = new User
+        {
+            UserId = 10,
+            FullName = "Customer",
+            Email = "customer@example.com",
+            PasswordHash = "hash",
+            Role = "Customer"
+        };
+        context.Users.Add(customer);
+        context.Orders.AddRange(
+            new Order
+            {
+                OrderId = 1,
+                UserId = 10,
+                User = customer,
+                OrderDate = new DateTime(2026, 1, 1),
+                Status = "Confirmed",
+                OrderItems = new List<OrderItem>
+                {
+                    new() { ProductId = 3, ProductName = "Phone", UnitPrice = 10m, Quantity = 1 }
+                },
+                Payment = new Payment
+                {
+                    PaymentMethod = "Card",
+                    PaymentStatus = "Successful",
+                    Amount = 60m
+                }
+            },
+            new Order
+            {
+                OrderId = 2,
+                UserId = 10,
+                User = customer,
+                OrderDate = new DateTime(2026, 1, 2),
+                Status = "Shipped"
+            });
+        await context.SaveChangesAsync();
+
+        var result = await new OrderRepository(context).GetAllOrdersAsync();
+
+        Assert.Equal(new[] { 2, 1 }, result.Select(order => order.OrderId));
+        Assert.Equal("Customer", result[1].User!.FullName);
+        Assert.Equal("Phone", Assert.Single(result[1].OrderItems).ProductName);
+        Assert.Equal("Successful", result[1].Payment!.PaymentStatus);
     }
 
     [Fact]

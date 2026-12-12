@@ -218,6 +218,110 @@ public class OrderServiceTests
         Assert.Contains(result, order => order.Status == "Pending");
     }
 
+    [Fact]
+    public async Task GetAllOrdersForAdminAsync_IncludesCustomerItemsAndPaymentDetails()
+    {
+        await using var fixture = await SqliteFixture.CreateAsync();
+        await fixture.SeedOrderAsync(10, "Confirmed");
+        await fixture.SeedOrderAsync(20, "Shipped");
+
+        var result = await fixture.CreateService()
+            .GetAllOrdersForAdminAsync();
+
+        Assert.Equal(2, result.Count);
+        Assert.All(result, order =>
+        {
+            Assert.Equal("Customer", order.CustomerName);
+            Assert.NotEmpty(order.CustomerEmail);
+            Assert.NotEmpty(order.Items);
+            Assert.Equal("Successful", order.PaymentStatus);
+        });
+    }
+
+    [Fact]
+    public async Task GetOrderForAdminAsync_ReturnsNotFoundForMissingOrder()
+    {
+        await using var fixture = await SqliteFixture.CreateAsync();
+
+        var result = await fixture.CreateService()
+            .GetOrderForAdminAsync(999);
+
+        Assert.Null(result);
+    }
+
+    [Theory]
+    [InlineData("Pending", "Confirmed")]
+    [InlineData("Confirmed", "Processing")]
+    [InlineData("Processing", "Shipped")]
+    [InlineData("Shipped", "Delivered")]
+    public async Task UpdateOrderStatusAsync_AllowsOnlyNextForwardTransition(
+        string currentStatus,
+        string nextStatus)
+    {
+        await using var fixture = await SqliteFixture.CreateAsync();
+        await fixture.SeedOrderAsync(10, currentStatus);
+        var orderId = await fixture.Context.Orders
+            .Select(order => order.OrderId)
+            .SingleAsync();
+
+        var updated = await fixture.CreateService()
+            .UpdateOrderStatusAsync(orderId, nextStatus);
+
+        Assert.NotNull(updated);
+        Assert.Equal(nextStatus, updated.Status);
+        Assert.Equal(nextStatus, (await fixture.Context.Orders
+            .SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task UpdateOrderStatusAsync_CancellationUsesExistingStockAndRefundBehavior()
+    {
+        await using var fixture = await SqliteFixture.CreateAsync();
+        var product = await fixture.SeedOrderAsync(
+            10,
+            "Confirmed",
+            stock: 3,
+            itemQuantity: 2,
+            paymentStatus: "Successful");
+        var orderId = await fixture.Context.Orders
+            .Select(order => order.OrderId)
+            .SingleAsync();
+
+        var updated = await fixture.CreateService()
+            .UpdateOrderStatusAsync(orderId, "Cancelled");
+
+        var storedProduct = await fixture.Context.Products
+            .SingleAsync(item => item.ProductId == product.ProductId);
+
+        Assert.NotNull(updated);
+        Assert.Equal("Cancelled", updated.Status);
+        Assert.Equal("Refunded", updated.PaymentStatus);
+        Assert.Equal(5, storedProduct.StockQuantity);
+    }
+
+    [Theory]
+    [InlineData("Confirmed", "Shipped")]
+    [InlineData("Processing", "Confirmed")]
+    [InlineData("Delivered", "Processing")]
+    [InlineData("Cancelled", "Confirmed")]
+    public async Task UpdateOrderStatusAsync_RejectsInvalidTransitions(
+        string currentStatus,
+        string newStatus)
+    {
+        await using var fixture = await SqliteFixture.CreateAsync();
+        await fixture.SeedOrderAsync(10, currentStatus);
+        var orderId = await fixture.Context.Orders
+            .Select(order => order.OrderId)
+            .SingleAsync();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => fixture.CreateService()
+                .UpdateOrderStatusAsync(orderId, newStatus));
+
+        Assert.Equal(currentStatus, (await fixture.Context.Orders
+            .SingleAsync()).Status);
+    }
+
     [Theory]
     [InlineData("Pending")]
     [InlineData("Confirmed")]

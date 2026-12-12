@@ -65,6 +65,27 @@ public class DashboardTests
     }
 
     [Fact]
+    public async Task DashboardRepository_CountsOnlySuccessfulPaymentAmountsAsRevenue()
+    {
+        await using var context = CreateContext();
+        context.Orders.AddRange(
+            new Order { OrderId = 1, UserId = 1, Status = "Confirmed", TotalAmount = 100 },
+            new Order { OrderId = 2, UserId = 1, Status = "Confirmed", TotalAmount = 200 },
+            new Order { OrderId = 3, UserId = 1, Status = "Cancelled", TotalAmount = 300 },
+            new Order { OrderId = 4, UserId = 1, Status = "Confirmed", TotalAmount = 400 });
+        context.Payments.AddRange(
+            new Payment { OrderId = 1, Amount = 100, PaymentMethod = "Card", PaymentStatus = "Successful" },
+            new Payment { OrderId = 2, Amount = 200, PaymentMethod = "CashOnDelivery", PaymentStatus = "Pending" },
+            new Payment { OrderId = 3, Amount = 300, PaymentMethod = "UPI", PaymentStatus = "Refunded" },
+            new Payment { OrderId = 4, Amount = 400, PaymentMethod = "Card", PaymentStatus = "Failed" });
+        await context.SaveChangesAsync();
+
+        var result = await new DashboardRepository(context).GetSummaryAsync();
+
+        Assert.Equal(100m, result.TotalRevenue);
+    }
+
+    [Fact]
     public async Task DashboardService_ReturnsRepositorySummary()
     {
         var summary = new DashboardSummaryDto { TotalProducts = 3, TotalRevenue = 100m };

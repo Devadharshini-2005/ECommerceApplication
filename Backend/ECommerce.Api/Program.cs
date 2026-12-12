@@ -5,7 +5,6 @@ using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services.Implementations;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -15,6 +14,25 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Global exception handling with ProblemDetails
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] =
+            context.HttpContext.TraceIdentifier;
+
+        if (context.ProblemDetails.Status == 500)
+        {
+            context.ProblemDetails.Title =
+                "An unexpected error occurred.";
+
+            context.ProblemDetails.Detail =
+                "An internal server error occurred. Please try again later.";
+        }
+    };
+});
 
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
@@ -80,6 +98,7 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
+// CORS configuration
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularDevelopment", policy =>
@@ -90,6 +109,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Global exception handling middleware
+app.UseExceptionHandler();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -109,9 +130,7 @@ app.UseHttpsRedirection();
 app.UseCors("AngularDevelopment");
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
 
-
 app.Run();
-
-

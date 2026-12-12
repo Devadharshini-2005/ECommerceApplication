@@ -10,8 +10,7 @@ namespace ECommerce.Api.Services.Implementations;
 
 public class OrderService(
     ECommerceDbContext context,
-    IOrderRepository orderRepository,
-    IProductRepository productRepository) : IOrderService
+    IOrderRepository orderRepository) : IOrderService
 {
     private static OrderResponseDto Map(Order order)
     {
@@ -61,31 +60,40 @@ public class OrderService(
 
         try
         {
+            // Retrieve the user's cart with its products.
             var cart = await orderRepository.GetCartByUserIdAsync(userId);
 
             if (cart is null || !cart.CartItems.Any())
-                throw new InvalidOperationException("Your cart is empty.");
+            {
+                throw new InvalidOperationException(
+                    "Your cart is empty.");
+            }
 
             decimal subtotal = 0;
 
+            // Validate products and calculate subtotal using database prices.
             foreach (var item in cart.CartItems)
             {
-                var product = await productRepository.GetByIdAsync(
-                    item.ProductId);
+                var product = item.Product;
 
                 if (product is null || !product.IsActive)
+                {
                     throw new InvalidOperationException(
                         "A product in your cart is unavailable.");
+                }
 
                 if (item.Quantity > product.StockQuantity)
+                {
                     throw new InvalidOperationException(
                         $"Insufficient stock for {product.ProductName}.");
+                }
 
                 subtotal += product.Price * item.Quantity;
             }
 
             const decimal shippingFee = 50m;
 
+            // Create the order.
             var order = new Order
             {
                 UserId = userId,
@@ -106,17 +114,10 @@ public class OrderService(
                 Status = "Confirmed"
             };
 
+            // Create order items, deduct stock and record inventory movements.
             foreach (var item in cart.CartItems)
             {
-                var product = await productRepository.GetByIdAsync(
-                    item.ProductId);
-
-                if (product is null || !product.IsActive ||
-                    item.Quantity > product.StockQuantity)
-                {
-                    throw new InvalidOperationException(
-                        "Product availability changed during checkout.");
-                }
+                var product = item.Product!;
 
                 order.OrderItems.Add(new OrderItem
                 {
@@ -126,9 +127,22 @@ public class OrderService(
                     Quantity = item.Quantity
                 });
 
+                // Deduct purchased quantity.
                 product.StockQuantity -= item.Quantity;
+
+                // Record stock deduction.
+                context.Inventories.Add(new Inventory
+                {
+                    ProductId = product.ProductId,
+                    QuantityChanged = -item.Quantity,
+                    StockAfter = product.StockQuantity,
+                    MovementType = "StockOut",
+                    Notes = "Stock deducted for checkout.",
+                    CreatedAt = DateTime.UtcNow
+                });
             }
 
+            // Create payment.
             var isCashOnDelivery =
                 request.PaymentMethod == "CashOnDelivery";
 
@@ -136,23 +150,30 @@ public class OrderService(
             {
                 PaymentMethod = request.PaymentMethod,
                 Amount = order.TotalAmount,
+
                 PaymentStatus = isCashOnDelivery
                     ? "Pending"
                     : "Successful",
+
                 TransactionReference = isCashOnDelivery
                     ? null
                     : $"SIM-{Guid.NewGuid():N}",
+
                 CreatedAt = DateTime.UtcNow,
+
                 PaidAt = isCashOnDelivery
                     ? null
                     : DateTime.UtcNow
             };
 
+            // Add order.
             await orderRepository.AddOrderAsync(order);
 
+            // Clear cart after successful order creation.
             cart.CartItems.Clear();
             cart.UpdatedAt = DateTime.UtcNow;
 
+            // Save order, payment, stock and inventory changes together.
             await orderRepository.SaveChangesAsync();
 
             await transaction.CommitAsync();
@@ -174,7 +195,9 @@ public class OrderService(
         var order = await orderRepository.GetOrderByIdAsync(orderId);
 
         if (order is null || order.UserId != userId)
+        {
             return null;
+        }
 
         return Map(order);
     }
@@ -183,13 +206,11 @@ public class OrderService(
     public async Task<List<OrderResponseDto>> GetOrderHistoryAsync(
         int userId)
     {
-        var orders = await orderRepository.GetOrdersByUserIdAsync(userId);
+        var orders =
+            await orderRepository.GetOrdersByUserIdAsync(userId);
 
         return orders.Select(Map).ToList();
     }
-
-    // CANCEL ORDER - implemented in the next step
-
 
     // CANCEL ORDER
     public async Task<bool> CancelOrderAsync(
@@ -201,6 +222,7 @@ public class OrderService(
 
         try
         {
+            // Retrieve order with its items and payment.
             var order = await context.Orders
                 .Include(o => o.OrderItems)
                 .Include(o => o.Payment)
@@ -209,15 +231,18 @@ public class OrderService(
                     o.UserId == userId);
 
             if (order is null)
+            {
                 return false;
+            }
 
+            // Only pending or confirmed orders can be cancelled.
             if (order.Status is not ("Pending" or "Confirmed"))
             {
                 throw new InvalidOperationException(
                     "This order cannot be cancelled.");
             }
 
-            // Restore product stock.
+            // Restore product stock and record inventory movements.
             foreach (var item in order.OrderItems)
             {
                 var product = await context.Products
@@ -226,20 +251,33 @@ public class OrderService(
 
                 if (product is not null)
                 {
+                    // Restore purchased quantity.
                     product.StockQuantity += item.Quantity;
+
+                    // Record stock restoration.
+                    context.Inventories.Add(new Inventory
+                    {
+                        ProductId = product.ProductId,
+                        QuantityChanged = item.Quantity,
+                        StockAfter = product.StockQuantity,
+                        MovementType = "StockIn",
+                        Notes = $"Stock restored for cancelled order #{order.OrderId}.",
+                        CreatedAt = DateTime.UtcNow
+                    });
                 }
             }
 
             // Update order status.
             order.Status = "Cancelled";
 
-            // Update payment status when applicable.
+            // Update payment status when payment was successful.
             if (order.Payment is not null &&
                 order.Payment.PaymentStatus == "Successful")
             {
                 order.Payment.PaymentStatus = "Refunded";
             }
 
+            // Save stock, inventory and order changes together.
             await context.SaveChangesAsync();
 
             await transaction.CommitAsync();
@@ -252,5 +290,4 @@ public class OrderService(
             throw;
         }
     }
-
 }
